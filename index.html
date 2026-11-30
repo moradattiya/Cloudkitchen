@@ -1,0 +1,1433 @@
+<title>Kitchen Finder Egypt</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700&family=Lalezar&family=Lilita+One&family=Poppins:wght@400;500;600;700&display=swap">
+<style>
+/* Layout: one phone-width column (max 760px). Maroon top bar + checker band, cream ground, maroon bottom nav. Matches the F&B Cloud Kitchens deck. */
+:root{
+  --bg:#F6F0E4; --surface:#FFFCF6; --surface-2:#EFE6D6; --ink:#2A0808; --muted:#6E5651; --line:#E2D5C1;
+  --maroon:#3E0B0B; --on-maroon:#F3EEE2; --pill-ink:#A3261E;
+  --star:#D98E04; --accent:#6E1510; --accent-ink:#F8F2E7; --accent-soft:#F4E0D6; --red:#B3261E;
+  --ok:#2F6B3A; --ok-soft:#E1EDD9; --warn:#8A5600; --warn-soft:#F8E6C4; --bad:#B3261E; --bad-soft:#F7DAD3; --info:#3D4F7A; --info-soft:#E3E6F0;
+  --shadow:0 1px 2px rgba(62,11,11,.06),0 6px 18px rgba(62,11,11,.08);
+  --f-display:"Lilita One","Lalezar","Arial Black",Impact,sans-serif;
+  --f-body:"Poppins","Cairo",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --f-ar-display:"Lalezar","Lilita One","Arial Black",sans-serif;
+  --f-ar:"Cairo","Poppins",system-ui,"Segoe UI",Tahoma,sans-serif;
+  --f-mono:"Poppins",system-ui,sans-serif;
+  --r:14px;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#1C0505; --surface:#2A0909; --surface-2:#360E0D; --ink:#F3EEE2; --muted:#C9B4A9; --line:#4F1C18;
+  --maroon:#3E0B0B; --on-maroon:#F3EEE2;
+  --star:#F2B84B; --accent:#F3EEE2; --accent-ink:#3E0B0B; --accent-soft:#4A1714; --red:#F59A7E;
+  --ok:#8FD39A; --ok-soft:#1F3A24; --warn:#F0C162; --warn-soft:#3A2C10; --bad:#F38B80; --bad-soft:#4A1A17; --info:#A9BCEB; --info-soft:#212B45;
+  --shadow:0 1px 2px rgba(0,0,0,.4),0 6px 18px rgba(0,0,0,.3); color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#1C0505; --surface:#2A0909; --surface-2:#360E0D; --ink:#F3EEE2; --muted:#C9B4A9; --line:#4F1C18;
+  --maroon:#3E0B0B; --on-maroon:#F3EEE2;
+  --star:#F2B84B; --accent:#F3EEE2; --accent-ink:#3E0B0B; --accent-soft:#4A1714; --red:#F59A7E;
+  --ok:#8FD39A; --ok-soft:#1F3A24; --warn:#F0C162; --warn-soft:#3A2C10; --bad:#F38B80; --bad-soft:#4A1A17; --info:#A9BCEB; --info-soft:#212B45;
+  --shadow:0 1px 2px rgba(0,0,0,.4),0 6px 18px rgba(0,0,0,.3); color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:15px;line-height:1.55}
+html[lang="ar"] body{font-family:var(--f-ar)}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:30;background:var(--maroon)}
+h1,h2,h3{line-height:1.2;margin:0;text-wrap:balance}
+h1,h2{font-family:var(--f-display);font-weight:400;letter-spacing:.01em}
+html[lang="ar"] h1,html[lang="ar"] h2{font-family:var(--f-ar-display);letter-spacing:0}
+h1{font-size:1.75rem}
+h2{font-size:1.3rem}
+h3{font-size:1rem;font-weight:600}
+p{margin:0}
+a{color:var(--accent)}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--red);outline-offset:2px}
+.num{font-variant-numeric:tabular-nums}
+.muted{color:var(--muted)}
+.small{font-size:.85rem}
+.eyebrow{font-size:.72rem;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);font-weight:700}
+html[lang="ar"] .eyebrow{letter-spacing:0}
+.vh{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap;border:0;padding:0;margin:-1px}
+
+/* checkerboard — the deck's signature band */
+.checker{height:40px;background:repeating-conic-gradient(var(--on-maroon) 0 25%,transparent 0 50%) 0 0/40px 40px}
+.checker-sm{height:16px;background-size:16px 16px}
+
+/* shell */
+.topbar{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:var(--maroon);color:var(--on-maroon)}
+.topbar::after{content:"";display:block;height:10px;background:repeating-conic-gradient(var(--on-maroon) 0 25%,var(--maroon) 0 50%) 0 0/10px 10px}
+.wrap{max-width:760px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.topbar .wrap{display:flex;align-items:center;gap:10px;min-height:58px}
+.brand{display:flex;align-items:center;gap:9px;background:none;border:0;padding:0;cursor:pointer;color:var(--on-maroon);font-family:var(--f-display);font-size:1.2rem;letter-spacing:.02em;line-height:1}
+html[lang="ar"] .brand{font-family:var(--f-ar-display)}
+.brand-mark{width:32px;height:32px;border-radius:8px;background:var(--on-maroon);color:var(--maroon);display:grid;place-items:center;font-size:.95rem;font-family:var(--f-display)}
+.brand small{font-family:var(--f-body);font-size:.7rem;opacity:.75;letter-spacing:.08em;text-transform:uppercase;font-weight:600;display:block;margin-top:2px}
+.top-actions{margin-inline-start:auto;display:flex;gap:6px;align-items:center}
+.main{padding-block:18px 120px}
+.demo-strip{background:var(--surface-2);color:var(--muted);font-size:.76rem;border-bottom:1px solid var(--line)}
+.demo-strip .wrap{padding-block:6px}
+.stack{display:flex;flex-direction:column;gap:18px}
+.stack-s{display:flex;flex-direction:column;gap:10px}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.between{justify-content:space-between}
+.screen-head{display:flex;align-items:center;gap:10px}
+.back{border:1px solid var(--line);background:var(--surface);border-radius:999px;width:38px;height:38px;display:grid;place-items:center;cursor:pointer;flex:none}
+html[dir="rtl"] .back svg{transform:scaleX(-1)}
+
+.bottomnav{position:fixed;inset:auto 0 0;z-index:20;background:var(--maroon);color:var(--on-maroon);padding-bottom:env(safe-area-inset-bottom,0px)}
+.bottomnav .wrap{display:flex}
+.bottomnav button{flex:1;background:none;border:0;padding:9px 4px 11px;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:.72rem;color:var(--on-maroon);opacity:.68;cursor:pointer;position:relative;font-weight:500}
+.bottomnav button[aria-current="page"]{opacity:1;font-weight:700}
+.bottomnav button[aria-current="page"]::before{content:"";position:absolute;top:0;left:30%;right:30%;height:3px;border-radius:0 0 3px 3px;background:var(--on-maroon)}
+.bottomnav svg{width:22px;height:22px}
+.badge-dot{position:absolute;top:5px;inset-inline-start:calc(50% + 6px);background:#E8503F;color:#fff;border-radius:999px;font-size:.65rem;min-width:16px;height:16px;display:grid;place-items:center;padding:0 4px}
+
+/* controls */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;border-radius:999px;border:1.5px solid var(--line);background:var(--surface);padding:10px 18px;font-weight:600;cursor:pointer;text-decoration:none;color:var(--ink);min-height:44px}
+.btn:hover{border-color:var(--muted)}
+.btn-primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.btn-primary:hover{filter:brightness(1.1);border-color:var(--accent)}
+.btn-cream{background:var(--on-maroon);border-color:var(--on-maroon);color:var(--pill-ink)}
+.btn-ghost-cream{background:transparent;border-color:var(--on-maroon);color:var(--on-maroon)}
+.btn-danger{color:var(--bad);border-color:var(--bad)}
+.btn-ok{color:var(--ok);border-color:var(--ok)}
+.btn-sm{padding:6px 14px;min-height:34px;font-size:.85rem}
+.btn-block{width:100%}
+.btn-link{background:none;border:0;color:var(--red);padding:0;cursor:pointer;font-weight:600;text-decoration:underline;text-underline-offset:3px}
+.btn[disabled]{opacity:.5;cursor:not-allowed}
+.lang-btn{border:0;background:var(--on-maroon);color:var(--pill-ink);border-radius:999px;padding:5px 12px;cursor:pointer;font-size:.82rem;font-weight:700}
+.icon-btn{border:1.5px solid var(--on-maroon);background:transparent;color:var(--on-maroon);border-radius:999px;padding:4px 11px;cursor:pointer;font-size:.8rem;font-weight:600}
+
+.field{display:flex;flex-direction:column;gap:5px}
+.field>label,.field>.lbl{font-weight:600;font-size:.88rem}
+.field .hint{font-size:.8rem;color:var(--muted)}
+.input,select.input,textarea.input{width:100%;border:1.5px solid var(--line);background:var(--surface);border-radius:10px;padding:10px 12px;min-height:46px}
+textarea.input{min-height:96px;resize:vertical}
+.input:focus{border-color:var(--red);outline:none;box-shadow:0 0 0 3px var(--accent-soft)}
+.invalid .input{border-color:var(--bad)}
+.err{color:var(--bad);font-size:.82rem;font-weight:500}
+.form-err{background:var(--bad-soft);color:var(--bad);padding:10px 12px;border-radius:10px;font-size:.9rem}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media (max-width:420px){.grid2{grid-template-columns:1fr}}
+.checks{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:6px}
+.check{display:flex;align-items:center;gap:8px;border:1.5px solid var(--line);border-radius:10px;padding:8px 10px;background:var(--surface);cursor:pointer;font-size:.9rem}
+.check input{accent-color:var(--red);width:18px;height:18px;flex:none}
+.check:has(input:checked){border-color:var(--red);background:var(--accent-soft)}
+
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:16px}
+.panel-tight{padding:12px}
+.section-title{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
+.section-title h2,h2.deco{display:flex;align-items:center;gap:8px}
+.section-title h2::before,h2.deco::before{content:"";width:14px;height:14px;flex:none;background:repeating-conic-gradient(var(--red) 0 25%,transparent 0 50%) 0 0/14px 14px;border-radius:2px}
+
+/* chips & status */
+.chip{display:inline-flex;align-items:center;gap:4px;border-radius:999px;padding:2px 10px;font-size:.75rem;font-weight:600;white-space:nowrap;border:1px solid transparent}
+.st-available,.st-approved,.st-accepted{background:var(--ok-soft);color:var(--ok)}
+.st-unavailable,.st-declined,.st-rejected{background:var(--bad-soft);color:var(--bad)}
+.st-pending{background:var(--warn-soft);color:var(--warn)}
+.st-sent{background:var(--info-soft);color:var(--info)}
+.st-neutral{background:var(--surface-2);color:var(--muted);border-color:var(--line)}
+.st-auto{background:var(--surface-2);color:var(--muted);border:1px dashed var(--muted)}
+.st-dot::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor}
+.tag{display:inline-block;border-radius:6px;padding:2px 8px;font-size:.76rem;color:var(--ink);background:var(--surface-2)}
+.verified{display:inline-flex;align-items:center;gap:5px;font-size:.76rem;font-weight:600;color:var(--info);background:var(--info-soft);border-radius:999px;padding:2px 9px;border:0;cursor:pointer}
+.verified svg{width:14px;height:14px}
+
+/* hero & banners */
+.hero,.banner{background:var(--maroon);color:var(--on-maroon);border-radius:20px;overflow:hidden}
+.hero-top,.banner-top{padding:26px 20px 22px;display:flex;flex-direction:column;gap:12px}
+.hero h1{font-size:clamp(2rem,8vw,3.1rem);line-height:1.02;text-transform:uppercase;max-width:16ch}
+html[lang="ar"] .hero h1{text-transform:none;line-height:1.3}
+.hero-eyebrow{color:var(--on-maroon);opacity:.75}
+.hero-sub{opacity:.9;max-width:48ch}
+.pill{align-self:flex-start;background:var(--on-maroon);color:var(--pill-ink);border-radius:999px;padding:6px 14px;font-weight:600;font-size:.85rem;text-align:center}
+.hero-actions{display:flex;gap:10px;flex-wrap:wrap}
+.hero-art{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;padding:18px 20px 22px}
+.hero-art figure{margin:0;background:var(--on-maroon);padding:6px 6px 22px;border-radius:6px;box-shadow:0 6px 16px rgba(0,0,0,.35);position:relative}
+.hero-art figure:nth-child(1){transform:rotate(-3deg)}
+.hero-art figure:nth-child(3){transform:rotate(3deg)}
+.hero-art img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:3px}
+.hero-art figcaption{position:absolute;inset:auto 0 4px;text-align:center;font-size:.66rem;font-weight:600;color:var(--pill-ink)}
+.banner .searchbar .input{border-color:transparent}
+.banner-top p{opacity:.85}
+.banner h1{font-size:2rem}
+
+/* search bar */
+.searchbar{display:flex;gap:8px}
+.searchbar .input{flex:1;min-width:0;border-radius:999px;padding-inline:18px}
+.area-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.area-chip{position:relative;overflow:hidden;border:1px solid var(--line);background:var(--surface);border-radius:12px;padding:14px 12px 12px;cursor:pointer;text-align:start;display:flex;flex-direction:column;gap:2px}
+.area-chip b{font-family:var(--f-display);font-weight:400;font-size:1.1rem;color:var(--ink)}
+html[lang="ar"] .area-chip b{font-family:var(--f-ar-display)}
+.area-chip span{font-size:.78rem;color:var(--muted)}
+.area-chip::after{content:"";position:absolute;top:0;inset-inline-end:0;width:36px;height:36px;background:repeating-conic-gradient(var(--red) 0 25%,transparent 0 50%) 0 0/12px 12px;opacity:.18}
+.area-chip:hover{border-color:var(--red)}
+.seg{display:inline-flex;border:1.5px solid var(--line);border-radius:999px;overflow:hidden;background:var(--surface)}
+.seg button{border:0;background:none;padding:7px 14px;cursor:pointer;font-weight:600;font-size:.85rem;color:var(--muted)}
+.seg button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink)}
+
+/* listing card */
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:16px}
+@media (max-width:420px){.cards{grid-template-columns:1fr}}
+.lcard{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);overflow:hidden;display:flex;flex-direction:column;box-shadow:var(--shadow)}
+.photo-btn{display:block;position:relative;border:0;padding:0;background:var(--surface-2);cursor:pointer;width:100%;aspect-ratio:16/10;max-width:100%}
+.photo-btn img{width:100%;height:100%;object-fit:cover;display:block}
+.photo-btn .chip{position:absolute;top:10px;inset-inline-start:10px;box-shadow:var(--shadow)}
+.demo-tag{position:absolute;bottom:8px;inset-inline-end:8px;background:rgba(62,11,11,.82);color:#F3EEE2;font-size:.66rem;font-weight:700;padding:2px 8px;border-radius:999px;letter-spacing:.06em}
+.lcard-body{padding:12px 14px 14px;display:flex;flex-direction:column;gap:7px;flex:1}
+.lcard-loc{font-size:.8rem;color:var(--muted);display:flex;align-items:center;gap:4px;font-weight:500}
+.lcard h3 a{color:var(--ink);text-decoration:none}
+.lcard h3 a:hover{text-decoration:underline}
+.price{display:flex;align-items:baseline;gap:6px;flex-wrap:wrap;color:var(--red)}
+.price strong{font-size:1.25rem;font-weight:700;font-variant-numeric:tabular-nums}
+.price span{font-weight:600}
+.price .per{color:var(--muted);font-size:.85rem;font-weight:500}
+.facil{display:flex;gap:4px;flex-wrap:wrap}
+.lcard-foot{margin-top:auto;display:flex;align-items:center;justify-content:space-between;gap:8px;padding-top:8px;border-top:1px dashed var(--line)}
+.cmp{display:inline-flex;align-items:center;gap:6px;font-size:.85rem;font-weight:600;cursor:pointer}
+.cmp input{accent-color:var(--red);width:17px;height:17px}
+
+/* detail */
+.gallery{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x mandatory;border-radius:var(--r)}
+.gallery figure{margin:0;flex:0 0 100%;scroll-snap-align:start;position:relative;aspect-ratio:16/10;max-width:100%}
+.gallery img{width:100%;height:100%;object-fit:cover;border-radius:var(--r);display:block}
+.kv{display:grid;grid-template-columns:minmax(110px,38%) 1fr;gap:8px 12px;margin:0}
+.kv dt{color:var(--muted);font-size:.88rem}
+.kv dd{margin:0;font-weight:500;min-width:0}
+.callout{border-radius:10px;padding:12px;font-size:.9rem;background:var(--surface-2);border:1px solid var(--line)}
+.callout-info{background:var(--info-soft);border-color:transparent;color:var(--ink)}
+.callout-warn{background:var(--warn-soft);border-color:transparent}
+.callout-bad{background:var(--bad-soft);border-color:transparent}
+.actionbar{position:fixed;inset:auto 0 0;z-index:21;background:var(--surface);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px);box-shadow:0 -4px 14px rgba(62,11,11,.08)}
+.actionbar .wrap{display:flex;gap:8px;padding-block:10px}
+.actionbar .btn{flex:1}
+
+/* compare */
+.cmp-scroll{overflow-x:auto;border:1px solid var(--line);border-radius:var(--r);background:var(--surface)}
+.cmp-table{border-collapse:collapse;width:100%;min-width:520px;font-size:.88rem}
+.cmp-table th,.cmp-table td{border-bottom:1px solid var(--line);padding:10px;text-align:start;vertical-align:top}
+.cmp-table th[scope="row"]{color:var(--muted);font-weight:600;background:var(--surface-2);width:110px;position:sticky;inset-inline-start:0}
+.cmp-table img{width:100%;aspect-ratio:16/10;object-fit:cover;border-radius:8px;display:block}
+.cmp-tray{position:fixed;z-index:19;inset:auto 0 calc(62px + env(safe-area-inset-bottom,0px))}
+.cmp-tray .wrap{display:flex;justify-content:flex-end;padding-block:8px}
+.cmp-tray .btn{box-shadow:0 6px 18px rgba(0,0,0,.25);background:var(--red);border-color:var(--red);color:#fff}
+
+/* map */
+.map{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);overflow:hidden}
+.map svg{display:block;width:100%;height:auto}
+.map .land{fill:var(--surface-2)}
+.map .nile{fill:none;stroke:var(--info);stroke-opacity:.45;stroke-width:9;stroke-linecap:round}
+.map .area-lbl{fill:var(--muted);font-size:9.5px;font-weight:600}
+.map .area-ring{fill:var(--accent-soft);opacity:.8}
+.map .pin{cursor:pointer}
+.map .pin circle{fill:var(--red);stroke:var(--surface);stroke-width:2}
+.map .pin.sel circle{fill:var(--maroon)}
+.map .pin text{fill:#fff;font-size:8px;font-weight:700}
+.map-note{font-size:.75rem;color:var(--muted);padding:6px 10px;border-top:1px solid var(--line)}
+
+/* requests */
+.req{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:12px 14px;display:flex;flex-direction:column;gap:8px}
+.req-top{display:flex;gap:10px;align-items:flex-start}
+.req-thumb{width:64px;height:48px;border-radius:8px;object-fit:cover;flex:none}
+.req-main{flex:1;min-width:0}
+.req-msg{background:var(--surface-2);border-radius:10px;padding:8px 10px;font-size:.9rem;overflow-wrap:anywhere}
+.tabs{display:flex;gap:6px;flex-wrap:wrap}
+.tab{border:1.5px solid var(--line);background:var(--surface);border-radius:999px;padding:6px 14px;cursor:pointer;font-weight:600;font-size:.85rem;color:var(--muted)}
+.tab[aria-pressed="true"]{background:var(--maroon);color:var(--on-maroon);border-color:var(--maroon)}
+.empty{text-align:center;padding:28px 16px;border:1.5px dashed var(--line);border-radius:var(--r);color:var(--muted);display:flex;flex-direction:column;gap:10px;align-items:center;background:var(--surface)}
+.empty svg{color:var(--red);width:72px;height:auto}
+.empty strong{color:var(--ink);font-family:var(--f-display);font-weight:400;font-size:1.15rem}
+html[lang="ar"] .empty strong{font-family:var(--f-ar-display)}
+
+/* dashboard */
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.stat{background:var(--maroon);color:var(--on-maroon);border-radius:var(--r);padding:12px 12px 14px;position:relative;overflow:hidden}
+.stat::after{content:"";position:absolute;inset:auto 0 0;height:8px;background:repeating-conic-gradient(var(--on-maroon) 0 25%,transparent 0 50%) 0 0/8px 8px;opacity:.9}
+.stat b{font-family:var(--f-display);font-weight:400;font-size:2rem;display:block;line-height:1.1;font-variant-numeric:tabular-nums}
+.stat span{font-size:.78rem;opacity:.85}
+.mylist{display:flex;gap:12px;background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:12px}
+.mylist img{width:96px;height:72px;object-fit:cover;border-radius:8px;flex:none}
+.mylist-main{flex:1;min-width:0;display:flex;flex-direction:column;gap:6px}
+.switch{display:inline-flex;align-items:center;gap:8px;font-size:.85rem;font-weight:600;cursor:pointer}
+.switch input{appearance:none;width:38px;height:22px;border-radius:999px;background:var(--line);position:relative;cursor:pointer;transition:background .15s;flex:none}
+.switch input::after{content:"";position:absolute;top:3px;inset-inline-start:3px;width:16px;height:16px;border-radius:50%;background:#fff;transition:inset-inline-start .15s}
+.switch input:checked{background:var(--ok)}
+.switch input:checked::after{inset-inline-start:19px}
+
+.photos-edit{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:8px}
+.photos-edit figure{margin:0;position:relative;aspect-ratio:4/3;max-width:100%}
+.photos-edit img{width:100%;height:100%;object-fit:cover;border-radius:8px;display:block}
+.photos-edit .rm{position:absolute;top:4px;inset-inline-end:4px;border:0;border-radius:999px;background:rgba(0,0,0,.65);color:#fff;width:26px;height:26px;cursor:pointer}
+
+.role-card{display:flex;gap:14px;align-items:flex-start;border:2px solid var(--line);border-radius:var(--r);padding:16px;background:var(--surface);cursor:pointer;text-align:start;width:100%}
+.role-card:has(input:checked){border-color:var(--red);background:var(--accent-soft)}
+.role-card input{accent-color:var(--red);width:20px;height:20px;margin-top:2px;flex:none}
+.role-card b{display:block;font-size:1.05rem}
+.role-ill{width:56px;height:56px;flex:none;border-radius:12px;background:var(--maroon);color:var(--on-maroon);display:grid;place-items:center}
+.role-ill svg{width:32px;height:32px}
+.creds{font-size:.82rem;user-select:all;overflow-wrap:anywhere;color:var(--muted)}
+.demo-row{display:flex;align-items:center;gap:12px}
+.avatar{width:40px;height:40px;border-radius:50%;background:var(--maroon);color:var(--on-maroon);display:grid;place-items:center;font-family:var(--f-display);font-size:1.05rem;flex:none}
+.demo-row>div{flex:1;min-width:0}
+
+.toast{position:fixed;z-index:50;inset-inline:0;bottom:calc(84px + env(safe-area-inset-bottom,0px));display:flex;justify-content:center;pointer-events:none;padding-inline:16px}
+.toast div{background:var(--maroon);color:var(--on-maroon);padding:10px 18px;border-radius:999px;font-weight:500;box-shadow:var(--shadow);max-width:480px}
+@media (prefers-reduced-motion:no-preference){.toast div{animation:pop .2s ease-out}@keyframes pop{from{transform:translateY(8px);opacity:0}}}
+details.panel summary{cursor:pointer;font-weight:600}
+.notice{border:1.5px solid var(--warn);background:var(--warn-soft);border-radius:var(--r);padding:14px;display:flex;flex-direction:column;gap:8px}
+.notice h3{color:var(--warn)}
+.doc{display:flex;align-items:center;gap:10px;border:1px dashed var(--line);border-radius:10px;padding:8px 10px;font-size:.85rem;background:var(--surface-2)}
+.doc svg{flex:none;width:18px;height:18px;color:var(--muted)}
+/* reviews */
+.stars{display:inline-flex;gap:1px;vertical-align:middle}
+.stars .st svg{width:16px;height:16px;fill:var(--line);display:block}
+.stars .st.on svg{fill:var(--star)}
+.rating-badge{display:inline-flex;align-items:center;gap:4px;font-size:.85rem;border:0;background:none;padding:0;color:var(--ink);cursor:pointer}
+.rating-badge>svg{width:15px;height:15px;fill:var(--star)}
+.rating-badge b{font-weight:700}
+.rv-summary{display:grid;grid-template-columns:auto 1fr;gap:18px;align-items:center}
+.rv-big{font-family:var(--f-display);font-size:2.8rem;line-height:1}
+.rv-bars{display:flex;flex-direction:column;gap:5px;min-width:0}
+.rv-bar{display:grid;grid-template-columns:12px 1fr 20px;gap:8px;align-items:center;font-size:.78rem;color:var(--muted)}
+.rv-bar i{display:block;height:8px;border-radius:99px;background:var(--surface-2);overflow:hidden}
+.rv-bar i b{display:block;height:100%;background:var(--star);border-radius:99px}
+.rv{border-top:1px solid var(--line);padding-top:12px;display:flex;flex-direction:column;gap:6px}
+.rv-head{display:flex;gap:10px;align-items:center}
+.rv p{overflow-wrap:anywhere}
+.avatar-sm{width:32px;height:32px;font-size:.9rem}
+.star-input{display:flex;gap:6px}
+.star-input label{cursor:pointer;position:relative;display:block}
+.star-input svg{width:40px;height:40px;fill:var(--line);display:block}
+.star-input label.on svg{fill:var(--star)}
+.star-input input{position:absolute;opacity:0;width:1px;height:1px}
+.star-input label:has(input:focus-visible){outline:2px solid var(--red);outline-offset:2px;border-radius:6px}
+</style>
+
+<div id="app"></div>
+<div class="toast" id="toast" aria-live="polite"></div>
+
+<script>
+"use strict";
+/* ================= i18n ================= */
+const STR = {
+  en:{
+    appName:"Kitchen Finder", egypt:"Egypt", demoStrip:"Demo prototype · All listings, people and documents are fictional. Sample covers a few Greater Cairo areas only.",
+    login:"Log in", signup:"Sign up", logout:"Log out", continue:"Continue", back:"Back", cancel:"Cancel", save:"Save",
+    heroTitle:"Find a commercial kitchen to rent in Greater Cairo",
+    heroSub:"Compare equipped kitchen spaces by area, rent, equipment and delivery coverage, then contact the owner or book a viewing.",
+    heroWho:"For caterers, bakers, meal-prep teams, food entrepreneurs and restaurant brands — and for owners with space to rent.",
+    demoAccounts:"Demo accounts", renterDemo:"Renter", providerDemo:"Property Owner", adminDemo:"Admin demo access",
+    useAccount:"Use", resetDemo:"Reset demo data", resetConfirm:"This clears all changes and restores the demo data.", confirmReset:"Yes, reset",
+    resetDone:"Demo data restored",
+    chooseRole:"How will you use Kitchen Finder?", chooseRoleSub:"Choose one. Your account keeps this role, so you won't be asked again when you log in.",
+    roleRenter:"I’m looking to rent a kitchen", roleRenterSub:"Search, compare spaces, message owners and request viewings.",
+    roleProvider:"I’m listing a kitchen space", roleProviderSub:"List a space, manage availability and reply to enquiries.",
+    pickRole:"Choose one option to continue.",
+    createAccount:"Create your account", accountType:"Account type", change:"Change",
+    name:"Full name or organization", email:"Email", phone:"Mobile number", password:"Password",
+    phoneHint:"Egyptian mobile, e.g. 01012345678", pwHint:"At least 8 characters",
+    haveAccount:"Already have an account?", noAccount:"New to Kitchen Finder?",
+    loginTitle:"Log in", loginSub:"We’ll take you to your renter or provider home automatically.",
+    adminLogin:"Admin demo access", adminLoginSub:"For reviewing submitted listings. Admin accounts cannot be created through sign-up.",
+    errRequired:"Required", errEmail:"Enter a valid email address", errPhone:"Enter an Egyptian mobile number (11 digits starting 010, 011, 012 or 015)",
+    errPw:"Use at least 8 characters", errEmailTaken:"An account with this email already exists. Log in instead.",
+    errLogin:"Email or password is incorrect.", errAdminUseAdmin:"This is an admin account. Use Admin demo access.", errNotAdmin:"No admin account matches these details.",
+    welcomeBack:"Welcome back", accountCreated:"Account created",
+    navHome:"Home", navSearch:"Search", navCompare:"Compare", navRequests:"My requests",
+    navDashboard:"Dashboard", navAdd:"Add listing", navIncoming:"Requests", navPending:"Pending", navAdmin:"Admin",
+    searchPh:"Area, equipment or keyword", searchBtn:"Search", browseArea:"Browse by area", featured:"Featured spaces", seeAll:"See all",
+    hello:"Hello", homeSub:"Find a kitchen that fits how you work.",
+    results:"spaces", resultsNote:"Showing demo listings in sample Greater Cairo areas. Not a complete view of the market.",
+    filters:"Filters", list:"List", map:"Map", sortBy:"Sort", sortNew:"Newest", sortLow:"Rent: low to high", sortHigh:"Rent: high to low",
+    noResults:"No spaces match these filters", noResultsSub:"Try removing a filter or choosing a nearby area.", clearFilters:"Clear filters",
+    area:"Area", coverage:"Delivery coverage area", coverageShort:"Delivery coverage", rentRange:"Rent range (EGP)", minRent:"Min", maxRent:"Max", period:"Pricing period", anyPeriod:"Any",
+    availability:"Availability", availableOnly:"Available now only", equipment:"Equipment", utilities:"Utilities", readiness:"Readiness for operation",
+    applyFilters:"Show results", filtersSub:"Listings must match every item you tick.",
+    compare:"Compare", compareN:"Compare", compareMax:"You can compare up to 3 spaces.", compareTitle:"Compare spaces",
+    compareEmpty:"Pick 2 or 3 spaces to compare", compareEmptySub:"Tick “Compare” on any listing card or listing page.", remove:"Remove",
+    rent:"Rent", size:"Size", facilities:"Facilities", photos:"Photos", address:"Address / approximate location",
+    deposit:"Deposit", utilityCharges:"Utility charges", notProvided:"Not provided", availableFrom:"Available from", schedule:"Access hours",
+    permittedUse:"Provider-stated permitted use", restrictions:"Restrictions", provider:"Provider", contactOwner:"Contact owner", requestViewing:"Request a viewing",
+    aboutSpace:"About this space", demoListing:"Demo listing · fictional information",
+    useDisclaimer:"Permitted use and restrictions are stated by the provider. Kitchen Finder does not certify legal compliance or confirm that a space is approved for your intended use. Check licences and permits with the provider and the relevant authorities.",
+    verified:"Identity checked", verifiedTitle:"What “Identity checked” means",
+    verifiedBody:"A Kitchen Finder reviewer checked (1) a document confirming the provider’s identity and (2) a document showing they are allowed to rent out this space, and reviewed the listing details. In this demo the documents are fictional placeholders. This is not a certification of licences, safety or legal compliance.",
+    close:"Close",
+    enquiryTitle:"Contact owner", yourMessage:"Your message", messagePh:"Introduce yourself and what you plan to produce, the hours you need and when you’d like to start.",
+    intendedUse:"What will you use the kitchen for?", intendedPh:"e.g. Catering prep for corporate events", send:"Send enquiry", errMsg:"Write at least 15 characters",
+    enquirySent:"Enquiry sent. Track it in My requests.",
+    viewingTitle:"Request a viewing", date:"Date", time:"Time", note:"Note for the owner (optional)", submitRequest:"Submit request", errDate:"Choose a date from tomorrow onward",
+    viewingSent:"Viewing request sent. Track it in My requests.", unavailableNote:"This space is marked unavailable. You can still ask about future availability.",
+    myRequests:"My requests", all:"All", enquiries:"Enquiries", viewings:"Viewings", enquiry:"Enquiry", viewing:"Viewing",
+    noRequests:"No requests yet", noRequestsSub:"When you contact an owner or request a viewing, it appears here with its status.", findSpaces:"Find spaces",
+    ownerReply:"Owner’s reply", sentOn:"Sent", openListing:"Open listing",
+    dashTitle:"Owner dashboard", myListings:"My listings", newEnquiries:"New enquiries", upcomingViewings:"Upcoming viewings",
+    addListing:"Add a listing", edit:"Edit", preview:"Preview", rejectedReason:"Reason given by reviewer", pendingNote:"Waiting for admin review. Not visible in search yet.",
+    noListings:"You haven’t listed a space yet", noListingsSub:"Add your first listing. It goes live after a quick review.",
+    nothingNew:"Nothing new right now.", noViewings:"No upcoming viewings.", availableToggle:"Available for rent",
+    availUpdated:"Availability updated", incomingTitle:"Incoming requests", accept:"Accept", decline:"Decline", replyPh:"Optional note to the renter",
+    renter:"Renter", contactShared:"Contact details", contactAfterAccept:"Shown after you accept.", accepted:"Request accepted", declined:"Request declined",
+    noIncoming:"No requests yet", noIncomingSub:"Enquiries and viewing requests for your listings will appear here.",
+    editTitle:"Edit listing", addTitle:"Add a listing", spaceDetails:"Space details", title:"Listing title", titlePh:"e.g. Fitted kitchen unit near Ring Road",
+    description:"Description", descPh:"Layout, access, parking, what’s included", sizeSqm:"Size (m²)", pricing:"Rent and charges", rentEgp:"Rent (EGP)",
+    depositPh:"e.g. 1 month’s rent", utilPh:"e.g. Gas and electricity metered, billed monthly",
+    addPhotos:"Upload photos", addPlaceholder:"Add demo photo", photosHint:"Add at least one photo. Photos stay in this browser only.",
+    useAndRules:"Cloud-kitchen use and restrictions", permittedPh:"e.g. Delivery-only production and catering prep. No dine-in.", restrictionsPh:"e.g. No frying after 11pm. Renter arranges own licences.",
+    availSection:"Availability", schedulePh:"e.g. 24/7 or 10pm–6am",
+    commissionTitle:"Commission notice", ackCommission:"I have read the commission notice.", errAck:"Please confirm you have read the commission notice.",
+    previewSubmit:"Preview listing", submitReview:"Submit for review", backToEdit:"Back to edit", previewTitle:"Listing preview",
+    submitted:"Submitted. An admin will review your listing.", savedLive:"Availability saved. Listing stays live.",
+    autoTag:"Auto-approved · demo", autoApprovedMsg:"Published. Auto-approved for this demo, no admin review needed.", publishDemo:"Publish (auto-approved in demo)", optional:"optional",
+    reviews:"Reviews", rating:"Rating", noReviews:"No reviews yet", noReviewsSub:"Renters whose enquiry or viewing was accepted can leave the first review.", writeReview:"Write a review", editReview:"Edit your review", yourRating:"Your rating", yourReview:"Your review", reviewPh:"What was the space like? Equipment condition, access, cleanliness and how the owner communicated.", postReview:"Post review", reviewPosted:"Review posted", reviewUpdated:"Review updated", errRating:"Choose a star rating", errReviewText:"Write at least 20 characters", reviewEligibility:"You can review a space after the owner accepts your enquiry or viewing request.", reviewDisclaimer:"Ratings are renters’ opinions. They are not an inspection or certification by Kitchen Finder.", demoReview:"Demo review · fictional", contactedVia:"Contacted the owner via Kitchen Finder", minRating:"Minimum rating", sortRating:"Top rated", outOf:"out of 5", reviewsWord:"reviews",
+    demoAutoNote:"Demo mode: new and edited listings are auto-approved and go live straight away. In the real product they would wait for admin review.",
+    errFix:"Please fix the highlighted fields.", errPhoto:"Add at least one photo", errPositive:"Enter a number above 0",
+    tbc:"To be confirmed",
+    pendingTitle:"Pending listings", pendingSub:"New and edited listings waiting for a decision.", decided:"Recent decisions",
+    noPending:"No listings waiting for review", noPendingSub:"New submissions from providers will appear here.",
+    review:"Review", approve:"Approve", reject:"Reject", reasonLabel:"Reason for rejection (shown to the provider)", errReason:"Give a reason so the provider can fix it",
+    approvedT:"Listing approved and now in search", rejectedT:"Listing rejected. The provider can see your reason.",
+    reviewTitle:"Listing review", providerInfo:"Provider", memberSince:"Account created", verification:"Verification checks",
+    chkIdentity:"Provider identity checked", chkAuthority:"Authority to list this space checked", chkDetails:"Listing details reviewed",
+    docsTitle:"Submitted documents (fictional placeholders)", verifNote:"The “Identity checked” badge shows only when both identity and authority are ticked.",
+    decision:"Decision", cloudUse:"Cloud-kitchen use (provider-stated)",
+    commissionSettings:"Commission notice settings (demo config)", commissionSettingsSub:"Leave blank or “To be confirmed” until the business decides. These only change the notice text.",
+    ratePct:"Commission rate (%)", basis:"Commission basis", payer:"Payable by", trigger:"Payment trigger", saveSettings:"Save settings", settingsSaved:"Settings saved",
+    noCommission:"No commission is charged or collected in this prototype. Listing rent is not the final agreed rent.",
+    estimate:"Estimated commission", estimateNote:"Estimate only, based on the listed rent. The actual amount would be recalculated once a final agreed rent is recorded.",
+    estimateNA:"No estimate shown until the rate and basis are confirmed.", estimateNAperiod:"No estimate for hourly or daily pricing.",
+    storageFull:"This browser’s storage is full. Remove a photo and try again.",
+    egp:"EGP", sqm:"m²", status:"Status", submittedOn:"Submitted", any:"Any",
+    more:"more", photoOf:"Photo", noneSelected:"None listed", mapNote:"Schematic map, not to scale. Pin positions are approximate area centres.",
+    selectPin:"Tap a pin to see the listing.", whatsVerified:"What does this mean?", estimateFor:"for",
+  },
+  ar:{
+    appName:"كيتشن فايندر", egypt:"مصر", demoStrip:"نموذج تجريبي · كل الإعلانات والأشخاص والمستندات وهمية. العينة تغطي بعض مناطق القاهرة الكبرى فقط.",
+    login:"تسجيل الدخول", signup:"إنشاء حساب", logout:"تسجيل الخروج", continue:"متابعة", back:"رجوع", cancel:"إلغاء", save:"حفظ",
+    heroTitle:"اعثر على مطبخ تجاري للإيجار في القاهرة الكبرى",
+    heroSub:"قارن المطابخ المجهزة حسب المنطقة والإيجار والمعدات ونطاق التوصيل، ثم تواصل مع المالك أو احجز معاينة.",
+    heroWho:"لشركات التموين والمخابز وتحضير الوجبات ورواد الأعمال والعلامات التجارية للمطاعم — ولأصحاب المساحات المعروضة للإيجار.",
+    demoAccounts:"حسابات تجريبية", renterDemo:"مستأجر", providerDemo:"مالك العقار", adminDemo:"دخول المشرف التجريبي",
+    useAccount:"استخدم", resetDemo:"إعادة ضبط البيانات التجريبية", resetConfirm:"سيتم حذف كل التغييرات واستعادة البيانات التجريبية.", confirmReset:"نعم، أعد الضبط",
+    resetDone:"تمت استعادة البيانات التجريبية",
+    chooseRole:"كيف ستستخدم كيتشن فايندر؟", chooseRoleSub:"اختر واحدًا. يحتفظ حسابك بهذا الدور، فلن نسألك مرة أخرى عند تسجيل الدخول.",
+    roleRenter:"أبحث عن مطبخ للإيجار", roleRenterSub:"ابحث وقارن المساحات وراسل الملاك واطلب معاينات.",
+    roleProvider:"أعرض مساحة مطبخ للإيجار", roleProviderSub:"أضف مساحة وأدر الإتاحة ورد على الاستفسارات.",
+    pickRole:"اختر خيارًا للمتابعة.",
+    createAccount:"أنشئ حسابك", accountType:"نوع الحساب", change:"تغيير",
+    name:"الاسم الكامل أو اسم الجهة", email:"البريد الإلكتروني", phone:"رقم الموبايل", password:"كلمة المرور",
+    phoneHint:"موبايل مصري، مثال 01012345678", pwHint:"8 أحرف على الأقل",
+    haveAccount:"لديك حساب بالفعل؟", noAccount:"جديد على كيتشن فايندر؟",
+    loginTitle:"تسجيل الدخول", loginSub:"سننقلك تلقائيًا إلى صفحة المستأجر أو المالك.",
+    adminLogin:"دخول المشرف التجريبي", adminLoginSub:"لمراجعة الإعلانات المقدمة. لا يمكن إنشاء حساب مشرف من صفحة التسجيل.",
+    errRequired:"مطلوب", errEmail:"أدخل بريدًا إلكترونيًا صحيحًا", errPhone:"أدخل رقم موبايل مصري (11 رقمًا يبدأ بـ 010 أو 011 أو 012 أو 015)",
+    errPw:"استخدم 8 أحرف على الأقل", errEmailTaken:"يوجد حساب بهذا البريد. سجّل الدخول بدلًا من ذلك.",
+    errLogin:"البريد الإلكتروني أو كلمة المرور غير صحيحة.", errAdminUseAdmin:"هذا حساب مشرف. استخدم دخول المشرف التجريبي.", errNotAdmin:"لا يوجد حساب مشرف بهذه البيانات.",
+    welcomeBack:"مرحبًا بعودتك", accountCreated:"تم إنشاء الحساب",
+    navHome:"الرئيسية", navSearch:"بحث", navCompare:"مقارنة", navRequests:"طلباتي",
+    navDashboard:"لوحة التحكم", navAdd:"إضافة إعلان", navIncoming:"الطلبات", navPending:"قيد المراجعة", navAdmin:"المشرف",
+    searchPh:"منطقة أو معدات أو كلمة", searchBtn:"بحث", browseArea:"تصفح حسب المنطقة", featured:"مساحات مميزة", seeAll:"عرض الكل",
+    hello:"أهلًا", homeSub:"اعثر على مطبخ يناسب طريقة عملك.",
+    results:"مساحة", resultsNote:"تُعرض إعلانات تجريبية في بعض مناطق القاهرة الكبرى. لا تمثل السوق بالكامل.",
+    filters:"الفلاتر", list:"قائمة", map:"خريطة", sortBy:"ترتيب", sortNew:"الأحدث", sortLow:"الإيجار: من الأقل", sortHigh:"الإيجار: من الأعلى",
+    noResults:"لا توجد مساحات مطابقة", noResultsSub:"جرّب إزالة فلتر أو اختيار منطقة قريبة.", clearFilters:"مسح الفلاتر",
+    area:"المنطقة", coverage:"منطقة التوصيل", coverageShort:"نطاق التوصيل", rentRange:"نطاق الإيجار (ج.م)", minRent:"من", maxRent:"إلى", period:"فترة التسعير", anyPeriod:"أي فترة",
+    availability:"الإتاحة", availableOnly:"المتاح الآن فقط", equipment:"المعدات", utilities:"المرافق", readiness:"الجاهزية للتشغيل",
+    applyFilters:"عرض النتائج", filtersSub:"يجب أن يطابق الإعلان كل ما تختاره.",
+    compare:"قارن", compareN:"مقارنة", compareMax:"يمكنك مقارنة 3 مساحات كحد أقصى.", compareTitle:"مقارنة المساحات",
+    compareEmpty:"اختر مساحتين أو ثلاثًا للمقارنة", compareEmptySub:"اختر «قارن» على أي بطاقة أو صفحة إعلان.", remove:"إزالة",
+    rent:"الإيجار", size:"المساحة", facilities:"التجهيزات", photos:"الصور", address:"العنوان / الموقع التقريبي",
+    deposit:"التأمين", utilityCharges:"رسوم المرافق", notProvided:"غير محدد", availableFrom:"متاح من", schedule:"ساعات الدخول",
+    permittedUse:"الاستخدام المسموح حسب المالك", restrictions:"القيود", provider:"المالك", contactOwner:"تواصل مع المالك", requestViewing:"طلب معاينة",
+    aboutSpace:"عن المساحة", demoListing:"إعلان تجريبي · معلومات وهمية",
+    useDisclaimer:"الاستخدام المسموح والقيود يحددها المالك. لا يشهد كيتشن فايندر بالامتثال القانوني ولا يؤكد أن المساحة مرخصة لاستخدامك المقصود. تحقق من التراخيص مع المالك والجهات المختصة.",
+    verified:"تم التحقق من الهوية", verifiedTitle:"ماذا تعني «تم التحقق من الهوية»",
+    verifiedBody:"راجع فريق كيتشن فايندر (1) مستندًا يثبت هوية المالك و(2) مستندًا يثبت أن له حق تأجير المساحة، وراجع تفاصيل الإعلان. المستندات في هذا النموذج وهمية. هذه ليست شهادة بالتراخيص أو السلامة أو الامتثال القانوني.",
+    close:"إغلاق",
+    enquiryTitle:"تواصل مع المالك", yourMessage:"رسالتك", messagePh:"عرّف بنفسك وبما ستنتجه والساعات التي تحتاجها وموعد البدء.",
+    intendedUse:"لماذا ستستخدم المطبخ؟", intendedPh:"مثال: تحضير طعام لفعاليات الشركات", send:"إرسال الاستفسار", errMsg:"اكتب 15 حرفًا على الأقل",
+    enquirySent:"تم إرسال الاستفسار. تابعه في طلباتي.",
+    viewingTitle:"طلب معاينة", date:"التاريخ", time:"الوقت", note:"ملاحظة للمالك (اختياري)", submitRequest:"إرسال الطلب", errDate:"اختر تاريخًا من الغد فصاعدًا",
+    viewingSent:"تم إرسال طلب المعاينة. تابعه في طلباتي.", unavailableNote:"هذه المساحة غير متاحة حاليًا. يمكنك السؤال عن الإتاحة لاحقًا.",
+    myRequests:"طلباتي", all:"الكل", enquiries:"الاستفسارات", viewings:"المعاينات", enquiry:"استفسار", viewing:"معاينة",
+    noRequests:"لا توجد طلبات بعد", noRequestsSub:"عندما تتواصل مع مالك أو تطلب معاينة، ستظهر هنا مع حالتها.", findSpaces:"ابحث عن مساحات",
+    ownerReply:"رد المالك", sentOn:"أُرسل", openListing:"فتح الإعلان",
+    dashTitle:"لوحة المالك", myListings:"إعلاناتي", newEnquiries:"استفسارات جديدة", upcomingViewings:"معاينات قادمة",
+    addListing:"أضف إعلانًا", edit:"تعديل", preview:"معاينة", rejectedReason:"السبب من المراجع", pendingNote:"في انتظار مراجعة المشرف. لا يظهر في البحث بعد.",
+    noListings:"لم تضف أي مساحة بعد", noListingsSub:"أضف أول إعلان. يظهر بعد مراجعة سريعة.",
+    nothingNew:"لا جديد الآن.", noViewings:"لا توجد معاينات قادمة.", availableToggle:"متاح للإيجار",
+    availUpdated:"تم تحديث الإتاحة", incomingTitle:"الطلبات الواردة", accept:"قبول", decline:"رفض", replyPh:"ملاحظة اختيارية للمستأجر",
+    renter:"المستأجر", contactShared:"بيانات التواصل", contactAfterAccept:"تظهر بعد القبول.", accepted:"تم قبول الطلب", declined:"تم رفض الطلب",
+    noIncoming:"لا توجد طلبات بعد", noIncomingSub:"ستظهر هنا الاستفسارات وطلبات المعاينة لإعلاناتك.",
+    editTitle:"تعديل الإعلان", addTitle:"إضافة إعلان", spaceDetails:"تفاصيل المساحة", title:"عنوان الإعلان", titlePh:"مثال: وحدة مطبخ مجهزة قرب الطريق الدائري",
+    description:"الوصف", descPh:"التخطيط والدخول والانتظار وما هو مشمول", sizeSqm:"المساحة (م²)", pricing:"الإيجار والرسوم", rentEgp:"الإيجار (ج.م)",
+    depositPh:"مثال: إيجار شهر", utilPh:"مثال: الغاز والكهرباء بعدادات وتُحاسب شهريًا",
+    addPhotos:"رفع صور", addPlaceholder:"إضافة صورة تجريبية", photosHint:"أضف صورة واحدة على الأقل. الصور تُحفظ في هذا المتصفح فقط.",
+    useAndRules:"استخدام المطبخ السحابي والقيود", permittedPh:"مثال: إنتاج للتوصيل فقط وتحضير للتموين. بدون جلوس.", restrictionsPh:"مثال: ممنوع القلي بعد 11 مساءً. المستأجر مسؤول عن تراخيصه.",
+    availSection:"الإتاحة", schedulePh:"مثال: 24/7 أو 10 م – 6 ص",
+    commissionTitle:"إشعار العمولة", ackCommission:"قرأت إشعار العمولة.", errAck:"يرجى تأكيد قراءة إشعار العمولة.",
+    previewSubmit:"معاينة الإعلان", submitReview:"إرسال للمراجعة", backToEdit:"العودة للتعديل", previewTitle:"معاينة الإعلان",
+    submitted:"تم الإرسال. سيراجع المشرف إعلانك.", savedLive:"تم حفظ الإتاحة. الإعلان ما زال منشورًا.",
+    autoTag:"اعتماد تلقائي · تجريبي", autoApprovedMsg:"تم النشر. اعتماد تلقائي في النسخة التجريبية دون مراجعة المشرف.", publishDemo:"نشر (اعتماد تلقائي تجريبي)", optional:"اختياري",
+    reviews:"التقييمات", rating:"التقييم", noReviews:"لا توجد تقييمات بعد", noReviewsSub:"يمكن للمستأجرين الذين قُبل استفسارهم أو طلب معاينتهم كتابة أول تقييم.", writeReview:"اكتب تقييمًا", editReview:"عدّل تقييمك", yourRating:"تقييمك", yourReview:"رأيك", reviewPh:"كيف كانت المساحة؟ حالة المعدات وسهولة الدخول والنظافة وتواصل المالك.", postReview:"نشر التقييم", reviewPosted:"تم نشر التقييم", reviewUpdated:"تم تحديث التقييم", errRating:"اختر عدد النجوم", errReviewText:"اكتب 20 حرفًا على الأقل", reviewEligibility:"يمكنك تقييم المساحة بعد أن يقبل المالك استفسارك أو طلب المعاينة.", reviewDisclaimer:"التقييمات آراء المستأجرين، وليست فحصًا أو شهادة من كيتشن فايندر.", demoReview:"تقييم تجريبي · وهمي", contactedVia:"تواصل مع المالك عبر كيتشن فايندر", minRating:"الحد الأدنى للتقييم", sortRating:"الأعلى تقييمًا", outOf:"من 5", reviewsWord:"تقييم",
+    demoAutoNote:"وضع تجريبي: الإعلانات الجديدة والمعدلة تُعتمد تلقائيًا وتُنشر فورًا. في المنتج الفعلي ستنتظر مراجعة المشرف.",
+    errFix:"يرجى تصحيح الحقول المحددة.", errPhoto:"أضف صورة واحدة على الأقل", errPositive:"أدخل رقمًا أكبر من 0",
+    tbc:"سيتم تأكيده",
+    pendingTitle:"إعلانات قيد المراجعة", pendingSub:"إعلانات جديدة أو معدلة في انتظار القرار.", decided:"قرارات حديثة",
+    noPending:"لا توجد إعلانات للمراجعة", noPendingSub:"ستظهر هنا الإعلانات الجديدة من الملاك.",
+    review:"مراجعة", approve:"اعتماد", reject:"رفض", reasonLabel:"سبب الرفض (يظهر للمالك)", errReason:"اكتب سببًا ليتمكن المالك من التصحيح",
+    approvedT:"تم اعتماد الإعلان وظهر في البحث", rejectedT:"تم رفض الإعلان. يمكن للمالك رؤية السبب.",
+    reviewTitle:"مراجعة الإعلان", providerInfo:"المالك", memberSince:"تاريخ إنشاء الحساب", verification:"فحوصات التحقق",
+    chkIdentity:"تم التحقق من هوية المالك", chkAuthority:"تم التحقق من حق عرض المساحة", chkDetails:"تمت مراجعة تفاصيل الإعلان",
+    docsTitle:"المستندات المقدمة (نماذج وهمية)", verifNote:"تظهر شارة «تم التحقق من الهوية» فقط عند تحديد الهوية وحق العرض معًا.",
+    decision:"القرار", cloudUse:"استخدام المطبخ السحابي (حسب المالك)",
+    commissionSettings:"إعدادات إشعار العمولة (إعداد تجريبي)", commissionSettingsSub:"اتركها فارغة أو «سيتم تأكيده» حتى يتم القرار. تغير نص الإشعار فقط.",
+    ratePct:"نسبة العمولة (%)", basis:"أساس العمولة", payer:"يدفعها", trigger:"موعد الدفع", saveSettings:"حفظ الإعدادات", settingsSaved:"تم حفظ الإعدادات",
+    noCommission:"لا يتم تحصيل أي عمولة في هذا النموذج. الإيجار المعلن ليس الإيجار النهائي المتفق عليه.",
+    estimate:"العمولة التقديرية", estimateNote:"تقدير فقط بناءً على الإيجار المعلن. يُعاد الحساب بعد تسجيل الإيجار النهائي المتفق عليه.",
+    estimateNA:"لا يظهر تقدير حتى تأكيد النسبة والأساس.", estimateNAperiod:"لا تقدير للتسعير بالساعة أو باليوم.",
+    storageFull:"مساحة التخزين في المتصفح ممتلئة. احذف صورة وحاول مرة أخرى.",
+    egp:"ج.م", sqm:"م²", status:"الحالة", submittedOn:"تاريخ التقديم", any:"أي",
+    more:"أخرى", photoOf:"صورة", noneSelected:"لا يوجد", mapNote:"خريطة توضيحية بدون مقياس. المواقع مراكز تقريبية للمناطق.",
+    selectPin:"اضغط على علامة لعرض الإعلان.", whatsVerified:"ماذا يعني ذلك؟", estimateFor:"عن",
+  }
+};
+const ENUMS = {
+  area:{ "new-cairo":["New Cairo","القاهرة الجديدة"], "maadi":["Maadi","المعادي"], "nasr-city":["Nasr City","مدينة نصر"], "heliopolis":["Heliopolis","مصر الجديدة"],
+    "zamalek":["Zamalek","الزمالك"], "mokattam":["Mokattam","المقطم"], "sheikh-zayed":["Sheikh Zayed","الشيخ زايد"], "october":["6th of October","6 أكتوبر"] },
+  equipment:{ "hood":["Extraction hood","شفاط"], "gas-range":["Gas range","بوتاجاز صناعي"], "combi-oven":["Combi oven","فرن كومبي"], "deck-oven":["Deck oven","فرن أدوار"],
+    "walk-in":["Walk-in chiller","غرفة تبريد"], "blast":["Blast chiller","مبرّد سريع"], "freezer":["Freezer","فريزر"], "prep":["Steel prep tables","ترابيزات تحضير ستانلس"],
+    "dish":["Commercial dishwasher","غسالة أطباق تجارية"], "mixer":["Planetary mixer","عجّان"], "fryer":["Fryer","قلاية"], "grill":["Grill","شواية"],
+    "vacuum":["Vacuum packer","ماكينة تفريغ"], "dry":["Dry storage","مخزن جاف"] },
+  utilities:{ "gas":["Natural gas","غاز طبيعي"], "power":["3-phase power","كهرباء 3 فاز"], "water":["Hot & cold water","مياه ساخنة وباردة"], "grease":["Drainage with grease trap","صرف بمصيدة دهون"],
+    "vent":["Ventilation","تهوية"], "ac":["Air conditioning","تكييف"], "wifi":["Internet","إنترنت"], "loading":["Loading access","مدخل تحميل"] },
+  readiness:{ "ready":["Ready to operate","جاهز للتشغيل"], "minor":["Needs minor setup","يحتاج تجهيزات بسيطة"], "fitout":["Needs fit-out","يحتاج تشطيب وتجهيز"] },
+  period:{ "month":["per month","شهريًا"], "day":["per day","يوميًا"], "hour":["per hour","بالساعة"] },
+  status:{ "pending":["Pending review","قيد المراجعة"], "approved":["Approved","معتمد"], "rejected":["Rejected","مرفوض"], "available":["Available","متاح"], "unavailable":["Unavailable","غير متاح"],
+    "sent":["Sent","مُرسل"], "accepted":["Accepted","مقبول"], "declined":["Declined","مرفوض"] },
+  basis:{ "":["To be confirmed","سيتم تأكيده"], "first-month":["first month’s final agreed rent","إيجار الشهر الأول النهائي المتفق عليه"], "total-term":["total final agreed rent for the rental term","إجمالي الإيجار النهائي المتفق عليه لمدة الإيجار"] },
+  payer:{ "":["To be confirmed","سيتم تأكيده"], "provider":["the provider","المالك"], "renter":["the renter","المستأجر"] },
+  trigger:{ "":["To be confirmed","سيتم تأكيده"], "signed":["the rental agreement is signed","توقيع عقد الإيجار"], "first-payment":["the first rent payment is made","سداد أول دفعة إيجار"] },
+};
+const AREA_XY = { "sheikh-zayed":[48,112], "october":[70,212], "zamalek":[176,118], "heliopolis":[272,66], "nasr-city":[292,122], "new-cairo":[356,170], "maadi":[196,214], "mokattam":[256,170] };
+
+/* ================= storage & state ================= */
+const LS_KEY = "kfe-demo-v1";
+let db, tmp = {errors:{}, values:{}};
+const lang = () => db.ui.lang;
+const t = k => (STR[lang()] && STR[lang()][k]) || STR.en[k] || k;
+const label = (kind, key) => { const e = ENUMS[kind] && ENUMS[kind][key]; return e ? e[lang()==="ar"?1:0] : key; };
+const loc = () => lang()==="ar" ? "ar-EG" : "en-GB";
+const fmt = n => Number(n).toLocaleString(loc());
+const h = s => String(s==null?"":s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const pad = n => String(n).padStart(2,"0");
+const isoLocal = d => `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const addDays = n => { const d = new Date(); d.setDate(d.getDate()+n); return isoLocal(d); };
+const fmtDate = s => { if(!s) return ""; const d = new Date(s.length===10 ? s+"T12:00:00" : s); return d.toLocaleDateString(loc(), {day:"numeric", month:"short", year:"numeric"}); };
+const uid = p => p + Math.random().toString(36).slice(2,9);
+
+function save(){ try{ localStorage.setItem(LS_KEY, JSON.stringify(db)); return true; }catch(e){ return false; } }
+function loadDb(){ try{ const s = localStorage.getItem(LS_KEY); if(s){ const d = JSON.parse(s); if(d && d.version===7) return d; } }catch(e){} return null; }
+
+function seed(){
+  const ago = n => { const d=new Date(); d.setDate(d.getDate()-n); return d.toISOString(); };
+  const docs = ["DEMO-national-id-PLACEHOLDER.pdf","DEMO-authority-to-let-letter-PLACEHOLDER.pdf"];
+  const V = (i,a,d) => ({identity:i, authority:a, details:d, docs});
+  const users = [
+    {id:"u_r1", role:"renter", name:"Joy (demo renter)", email:"renter@demo.eg", phone:"01000000011", password:"demo1234", createdAt:ago(40)},
+    {id:"u_r2", role:"renter", name:"Salman (demo renter)", email:"salman@demo.eg", phone:"01100000012", password:"demo1234", createdAt:ago(25)},
+    {id:"u_p1", role:"provider", name:"Malak (demo provider)", email:"provider@demo.eg", phone:"01200000021", password:"demo1234", createdAt:ago(90)},
+    {id:"u_p2", role:"provider", name:"Sherif (demo provider)", email:"sherif@demo.eg", phone:"01500000022", password:"demo1234", createdAt:ago(120)},
+    {id:"u_p3", role:"provider", name:"Hannah (demo provider)", email:"hannah@demo.eg", phone:"01000000023", password:"demo1234", createdAt:ago(150)},
+  ];
+  const admins = [{id:"a1", name:"Demo Admin", email:"admin@demo.eg", password:"admin1234"}];
+  const P = n => [{demo:n*3},{demo:n*3+1},{demo:n*3+2}];
+  const L = (n,o) => Object.assign({ id:"l"+n, photos:P(n), description:"", deposit:"", utilityCharges:"", availableFrom:"", schedule:"",
+    status:"approved", rejectReason:"", verification:V(false,false,true), submittedAt:ago(60-n*4), decidedAt:ago(55-n*4) }, o);
+  const listings = [
+    L(1,{ownerId:"u_p1", title:"Fitted delivery kitchen unit, Fifth Settlement", area:"new-cairo", address:"Off 90th Street, Fifth Settlement (approximate)", rent:24000, period:"month", sizeSqm:85,
+      equipment:["hood","gas-range","combi-oven","walk-in","prep","dish","fryer"], utilities:["gas","power","water","grease","vent","ac"], coverage:["new-cairo","nasr-city","heliopolis"],
+      availability:"available", schedule:"24/7 access", readiness:"ready", deposit:"2 months’ rent (demo)", utilityCharges:"Gas and electricity on separate meters, paid by renter",
+      permittedUse:"Delivery-only (cloud kitchen) production and catering prep. No dine-in or walk-in customers.", restrictions:"No charcoal grilling. Waste collected daily 7–9am only.",
+      description:"Ground-floor unit with a separate loading door. Previously used for a delivery brand. Demo information.", verification:V(true,true,true)}),
+    L(2,{ownerId:"u_p2", title:"Shared prep kitchen by the hour, Degla", area:"maadi", address:"Degla, near Road 233 (approximate)", rent:300, period:"hour", sizeSqm:120,
+      equipment:["hood","gas-range","deck-oven","mixer","prep","dish","freezer","dry"], utilities:["gas","power","water","grease","vent","wifi"], coverage:["maadi","mokattam","zamalek"],
+      availability:"available", schedule:"Bookable slots 7am–11pm", readiness:"ready", deposit:"", utilityCharges:"Included in hourly rate",
+      permittedUse:"Baking, pastry, meal prep and catering prep. Shared space: up to 3 renters at a time.", restrictions:"Minimum booking 4 hours. No deep frying.",
+      description:"Shared commissary with labelled cold storage shelves per renter. Demo information.", verification:V(true,true,true)}),
+    L(3,{ownerId:"u_p3", title:"Bakery unit with deck oven, Makram Ebeid area", area:"nasr-city", address:"Near Makram Ebeid St. (approximate)", rent:15000, period:"month", sizeSqm:60,
+      equipment:["deck-oven","mixer","prep","freezer","dry"], utilities:["gas","power","water","vent"], coverage:["nasr-city","heliopolis"],
+      availability:"available", schedule:"6am–10pm", readiness:"minor", deposit:"1 month’s rent (demo)", utilityCharges:"Electricity metered; water included",
+      permittedUse:"Bakery and pastry production. Small pickup counter allowed.", restrictions:"Hood needs a service before frying or grilling is possible.",
+      description:"Compact bakery unit. Needs a hood service and a new sink tap. Demo information.", verification:V(true,false,true)}),
+    L(4,{ownerId:"u_p2", title:"Night-shift kitchen, Korba", area:"heliopolis", address:"Korba, side street off Baghdad St. (approximate)", rent:1200, period:"day", sizeSqm:70,
+      equipment:["hood","gas-range","grill","fryer","prep","walk-in"], utilities:["gas","power","water","grease","vent"], coverage:["heliopolis","nasr-city","new-cairo"],
+      availability:"unavailable", availableFrom:addDays(21), schedule:"10pm–7am (restaurant kitchen used by day)", readiness:"ready", deposit:"", utilityCharges:"Included",
+      permittedUse:"Night-time production for delivery or catering. The daytime restaurant keeps priority.", restrictions:"Kitchen must be cleaned and cleared by 7am.",
+      description:"Restaurant kitchen available overnight. Demo information.", verification:V(true,true,true)}),
+    L(5,{ownerId:"u_p3", title:"Delivery kitchen unit near Arkan, Sheikh Zayed", area:"sheikh-zayed", address:"Sheikh Zayed, near 26th of July Corridor (approximate)", rent:28000, period:"month", sizeSqm:90,
+      equipment:["hood","gas-range","combi-oven","blast","walk-in","prep","dish","vacuum"], utilities:["gas","power","water","grease","vent","ac","wifi","loading"], coverage:["sheikh-zayed","october"],
+      availability:"available", schedule:"24/7 access", readiness:"ready", deposit:"2 months’ rent (demo)", utilityCharges:"All utilities metered and billed monthly",
+      permittedUse:"Delivery-only production and meal prep. Courier pickup point at rear door.", restrictions:"No signage on the street front.",
+      description:"One of four units in a shared delivery-kitchen building. Demo information.", verification:V(true,true,true)}),
+    L(6,{ownerId:"u_p1", title:"Large production space, industrial zone", area:"october", address:"6th of October industrial area (approximate)", rent:35000, period:"month", sizeSqm:160,
+      equipment:["prep","walk-in","freezer","dry"], utilities:["power","water","loading"], coverage:["october","sheikh-zayed"],
+      availability:"available", schedule:"Owner-agreed hours", readiness:"fitout", deposit:"3 months’ rent (demo)", utilityCharges:"Not yet decided",
+      permittedUse:"Food production after fit-out. Owner open to catering and packaged-meal production.", restrictions:"Renter is responsible for gas connection and hood installation.",
+      description:"Shell space with cold rooms. Needs a hood, gas line and floor drains. Demo information.", verification:V(false,false,true)}),
+    L(7,{ownerId:"u_p2", title:"Meal-prep kitchen with blast chiller, Mokattam", area:"mokattam", address:"Mokattam, near Street 9 (approximate)", rent:18000, period:"month", sizeSqm:65,
+      equipment:["hood","gas-range","blast","vacuum","prep","freezer"], utilities:["gas","power","water","vent","ac"], coverage:["mokattam","maadi","new-cairo"],
+      availability:"available", schedule:"6am–midnight", readiness:"minor", deposit:"1 month’s rent (demo)", utilityCharges:"",
+      permittedUse:"Meal-prep and portioned-meal production for delivery.", restrictions:"No frying (no grease trap installed).",
+      description:"Bright unit with a blast chiller and packing area. Needs a second sink. Demo information."}),
+    L(8,{ownerId:"u_p3", title:"Pastry lab by the hour, Zamalek", area:"zamalek", address:"Zamalek, near 26th of July St. (approximate)", rent:450, period:"hour", sizeSqm:40,
+      equipment:["deck-oven","mixer","prep","freezer"], utilities:["power","water","ac","wifi"], coverage:["zamalek","maadi"],
+      availability:"available", schedule:"8am–8pm", readiness:"ready", deposit:"", utilityCharges:"Included in hourly rate",
+      permittedUse:"Pastry, chocolate and cake work. Tastings for up to 6 guests.", restrictions:"Electric ovens only. No gas cooking.",
+      description:"Small, air-conditioned pastry room. Demo information.", verification:V(true,true,true)}),
+    L(9,{ownerId:"u_p1", title:"Cloud-kitchen bay with courier window, Maadi", area:"maadi", address:"Maadi, near Road 9 (approximate)", rent:21000, period:"month", sizeSqm:55,
+      equipment:["hood","gas-range","fryer","grill","prep","freezer"], utilities:["gas","power","water","grease","vent"], coverage:["maadi","zamalek","mokattam"],
+      availability:"available", availableFrom:addDays(7), schedule:"24/7 access", readiness:"ready", deposit:"2 months’ rent (demo)", utilityCharges:"Metered",
+      permittedUse:"Delivery-only (cloud kitchen) production.", restrictions:"Courier window only, no customer pickup inside.",
+      description:"New listing waiting for review. Demo information.", status:"pending", decidedAt:"", submittedAt:ago(1), verification:V(false,false,false)}),
+    L(10,{ownerId:"u_p1", title:"Basement kitchen, North 90th", area:"new-cairo", address:"North 90th Street (approximate)", rent:12000, period:"month", sizeSqm:45,
+      equipment:["gas-range","prep"], utilities:["gas","water"], coverage:["new-cairo"],
+      availability:"available", schedule:"", readiness:"minor", permittedUse:"Any food use.", restrictions:"",
+      description:"Demo information.", photos:[{demo:31}], status:"rejected",
+      rejectReason:"Photos don’t show the cooking area or hood, and “Any food use” is too broad. Add photos of the hood and prep area and state which uses the building permits.",
+      verification:V(true,false,false), submittedAt:ago(6), decidedAt:ago(4)}),
+  ];
+  const requests = [
+    {id:"q1", type:"enquiry", listingId:"l1", renterId:"u_r1", providerId:"u_p1", message:"Hi, I run a small healthy-bowls brand and need about 10 hours a day. Is the walk-in chiller shared?", intendedUse:"Delivery-only healthy bowls", date:"", time:"", status:"accepted", reply:"Hi Joy, the walk-in is only for this unit. Happy to show you around this week.", createdAt:ago(5)},
+    {id:"q2", type:"viewing", listingId:"l2", renterId:"u_r1", providerId:"u_p2", message:"Would like to see the cold storage shelves.", intendedUse:"Weekend meal prep", date:addDays(3), time:"11:00", status:"sent", reply:"", createdAt:ago(1)},
+    {id:"q3", type:"enquiry", listingId:"l5", renterId:"u_r1", providerId:"u_p3", message:"Could I rent the unit for a 3-month trial?", intendedUse:"Delivery brand pilot", date:"", time:"", status:"declined", reply:"Sorry, minimum term is 12 months.", createdAt:ago(9)},
+    {id:"q4", type:"enquiry", listingId:"l1", renterId:"u_r2", providerId:"u_p1", message:"We cater corporate lunches (about 300 meals a day). Can we use the unit from 5am?", intendedUse:"Corporate catering prep", date:"", time:"", status:"sent", reply:"", createdAt:ago(0)},
+    {id:"q5", type:"viewing", listingId:"l6", renterId:"u_r2", providerId:"u_p1", message:"Interested in fitting out for packaged meals.", intendedUse:"Packaged meal production", date:addDays(5), time:"14:00", status:"sent", reply:"", createdAt:ago(2)},
+  ];
+  const RV = (listingId, renterId, rating, text, d) => ({id:"rv_"+listingId+renterId, listingId, renterId, rating, text, createdAt:ago(d), seed:true});
+  const reviews = [
+    RV("l1","u_r2",4,"Spacious prep area and the walk-in is in good shape. Gas pressure dropped once during a busy morning, but the owner sorted it the same day.",12),
+    RV("l2","u_r1",5,"Booking slots was easy and every renter gets labelled shelves. Great for weekend meal prep.",20),
+    RV("l2","u_r2",4,"Clean and well run. It gets busy when three renters overlap, so book early.",8),
+    RV("l3","u_r1",3,"The deck oven bakes evenly. The hood still needs servicing, as the listing says.",15),
+    RV("l4","u_r2",4,"Good overnight setup. Clearing everything by 7am is strict, so plan your shift around it.",30),
+    RV("l5","u_r1",5,"Very well equipped, and the courier pickup at the rear door works smoothly.",18),
+    RV("l5","u_r2",4,"Excellent unit. The minimum term is long for a trial, so ask before you visit.",6),
+    RV("l8","u_r2",5,"Lovely pastry room with steady air conditioning. Perfect for chocolate work.",10),
+  ];
+  return { version:7, users, admins, listings, requests, reviews,
+    config:{ commission:{ rate:"", basis:"", payer:"", trigger:"" } },
+    session:{ userId:null, adminId:null },
+    ui:{ lang:(db && db.ui && db.ui.lang) || "en", route:{name:"welcome", params:{}}, history:[], compare:[], filters:emptyFilters(), view:"list", sort:"new", draft:null, reqTab:"all", inTab:"all", mapSel:null, signupRole:"" } };
+}
+function emptyFilters(){ return {q:"", areas:[], coverage:[], period:"", min:"", max:"", availableOnly:false, minRating:"", equipment:[], utilities:[], readiness:[]}; }
+
+/* ================= demo photos (SVG) ================= */
+const photoCache = {};
+function demoPhoto(n){
+  if(photoCache[n]) return photoCache[n];
+  const walls = [["#F3EEE2","#E0D3BF"],["#6E1510","#5A100C"],["#EBCFAF","#D9BB97"],["#CFD6C6","#B9C2AF"],["#F1DFC8","#DEC7A9"]];
+  const [w1,w2] = walls[n%5], v = Math.floor(n/5)%3;
+  const maroon="#3E0B0B", cream="#F3EEE2", red="#B3261E", steel="#E7E3DC", steel2="#C2BAB0", edge="#7F7168", glow="#FFD98A";
+  const lamp = x => `<line x1="${x}" y1="0" x2="${x}" y2="24" stroke="${maroon}" stroke-width="2"/><path d="M${x-14} 40 Q${x} 18 ${x+14} 40Z" fill="${red}"/><ellipse cx="${x}" cy="41" rx="5" ry="2.5" fill="${glow}"/><path d="M${x-30} 120 L${x-6} 42 L${x+6} 42 L${x+30} 120Z" fill="${glow}" opacity=".12"/>`;
+  const win = (x,y,w,hh) => `<rect x="${x}" y="${y}" width="${w}" height="${hh}" rx="3" fill="${maroon}"/><rect x="${x+5}" y="${y+5}" width="${w-10}" height="${hh-10}" fill="#F7C99B"/><circle cx="${x+w-22}" cy="${y+hh-24}" r="9" fill="#F5A35B"/><line x1="${x+w/2}" y1="${y+5}" x2="${x+w/2}" y2="${y+hh-5}" stroke="${maroon}" stroke-width="4"/>`;
+  const shelf = (x,y,w) => `<rect x="${x}" y="${y}" width="${w}" height="5" fill="${steel2}"/><rect x="${x+8}" y="${y-16}" width="14" height="16" rx="2" fill="${red}"/><rect x="${x+26}" y="${y-12}" width="18" height="12" rx="2" fill="${cream}" stroke="${edge}"/><rect x="${x+50}" y="${y-18}" width="10" height="18" rx="3" fill="#8A6B3C"/><rect x="${x+64}" y="${y-14}" width="16" height="14" rx="2" fill="${steel}" stroke="${edge}"/>`;
+  let back = "", cw = 250;
+  if(v===0){ cw = 360; back = win(262,40,110,72) + `<polygon points="40,18 220,18 238,58 22,58" fill="${steel}" stroke="${edge}"/><rect x="22" y="58" width="216" height="5" fill="${steel2}"/>` + lamp(320); }
+  else if(v===1){ back = shelf(30,62,120) + shelf(30,100,120) + `<rect x="288" y="60" width="92" height="136" rx="5" fill="${steel}" stroke="${edge}"/><line x1="288" y1="122" x2="380" y2="122" stroke="${edge}"/><rect x="296" y="72" width="4" height="40" rx="2" fill="${edge}"/><rect x="296" y="132" width="4" height="50" rx="2" fill="${edge}"/>` + lamp(200); }
+  else { back = shelf(24,70,110) + `<rect x="270" y="58" width="110" height="138" rx="5" fill="${maroon}"/><rect x="280" y="70" width="90" height="34" rx="3" fill="#2A0707"/><rect x="286" y="76" width="78" height="22" rx="2" fill="#E0703C"/><rect x="280" y="112" width="90" height="34" rx="3" fill="#2A0707"/><rect x="286" y="118" width="78" height="22" rx="2" fill="#E0703C" opacity=".8"/><rect x="280" y="154" width="90" height="34" rx="3" fill="#2A0707"/>` + lamp(190); }
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 250"><defs>
+<pattern id="t" width="20" height="14" patternUnits="userSpaceOnUse"><rect width="20" height="14" fill="${w2}"/><rect x="1" y="1" width="18" height="12" rx="1.5" fill="${w1}"/></pattern>
+<pattern id="f" width="40" height="40" patternUnits="userSpaceOnUse"><rect width="40" height="40" fill="${cream}"/><rect width="20" height="20" fill="${maroon}"/><rect x="20" y="20" width="20" height="20" fill="${maroon}"/></pattern>
+<linearGradient id="sh" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".18"/></linearGradient></defs>
+<rect width="400" height="200" fill="url(#t)"/><rect y="196" width="400" height="54" fill="url(#f)"/><rect y="196" width="400" height="54" fill="url(#sh)"/><rect y="194" width="400" height="4" fill="${edge}"/>
+${back}
+<rect x="14" y="132" width="${cw}" height="10" rx="2" fill="${steel}" stroke="${edge}"/><rect x="18" y="142" width="${cw-8}" height="54" fill="${steel2}"/>
+<line x1="${18+(cw-8)/3}" y1="146" x2="${18+(cw-8)/3}" y2="192" stroke="${edge}"/><line x1="${18+2*(cw-8)/3}" y1="146" x2="${18+2*(cw-8)/3}" y2="192" stroke="${edge}"/>
+<rect x="40" y="114" width="34" height="18" rx="3" fill="${maroon}"/><rect x="36" y="112" width="42" height="4" rx="2" fill="${maroon}"/>
+<rect x="92" y="118" width="26" height="14" rx="3" fill="${red}"/><circle cx="150" cy="126" r="7" fill="#6E9A4F"/><circle cx="160" cy="128" r="5" fill="#E0703C"/><rect x="176" y="124" width="44" height="8" rx="2" fill="#C9A27A"/></svg>`;
+  return (photoCache[n] = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg));
+}
+const photoSrc = p => typeof p === "string" ? p : demoPhoto(p && p.demo || 0);
+
+/* ================= helpers ================= */
+const me = () => db.users.find(u => u.id === db.session.userId) || null;
+const admin = () => db.admins.find(a => a.id === db.session.adminId) || null;
+const role = () => admin() ? "admin" : (me() ? me().role : null);
+const homeFor = r => r==="renter" ? "home" : r==="provider" ? "dashboard" : r==="admin" ? "pending" : "welcome";
+const listing = id => db.listings.find(l => l.id === id);
+const userById = id => db.users.find(u => u.id === id);
+const isVerified = l => l.verification && l.verification.identity && l.verification.authority;
+const visible = () => db.listings.filter(l => l.status === "approved");
+const areaName = a => label("area", a);
+
+function toast(msg){ const el = document.getElementById("toast"); el.innerHTML = `<div>${h(msg)}</div>`; clearTimeout(toast._t); toast._t = setTimeout(()=>{ el.innerHTML=""; }, 3200); }
+function go(name, params={}, opts={}){
+  if(!opts.replace) db.ui.history.push(db.ui.route);
+  if(db.ui.history.length > 30) db.ui.history.shift();
+  db.ui.route = {name, params}; tmp = {errors:{}, values:{}};
+  save(); render(); window.scrollTo(0,0);
+}
+function back(){ const prev = db.ui.history.pop(); db.ui.route = prev || {name:homeFor(role()), params:{}}; tmp={errors:{},values:{}}; save(); render(); window.scrollTo(0,0); }
+
+const I = {
+  back:`<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>`,
+  home:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M3 11l9-7 9 7v9a1 1 0 01-1 1h-5v-6H9v6H4a1 1 0 01-1-1z"/></svg>`,
+  search:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>`,
+  compare:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><rect x="3" y="4" width="7" height="16" rx="1"/><rect x="14" y="4" width="7" height="16" rx="1"/></svg>`,
+  inbox:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M3 13l3-8h12l3 8v6a1 1 0 01-1 1H4a1 1 0 01-1-1z"/><path d="M3 13h5l1 3h6l1-3h5"/></svg>`,
+  grid:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="8" height="8" rx="1"/><rect x="13" y="3" width="8" height="8" rx="1"/><rect x="3" y="13" width="8" height="8" rx="1"/><rect x="13" y="13" width="8" height="8" rx="1"/></svg>`,
+  plus:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg>`,
+  shield:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 3l8 3v6c0 4.5-3.4 8-8 9-4.6-1-8-4.5-8-9V6z"/><path d="M8.5 12l2.5 2.5 4.5-5" stroke-linecap="round"/></svg>`,
+  pin:`<svg viewBox="0 0 24 24" width="13" height="13" fill="currentColor"><path d="M12 2a7 7 0 00-7 7c0 5 7 13 7 13s7-8 7-13a7 7 0 00-7-7zm0 9.5A2.5 2.5 0 1112 6.5a2.5 2.5 0 010 5z"/></svg>`,
+  doc:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4M9 13h6M9 17h6"/></svg>`,
+  review:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M5 4h14v16H5z"/><path d="M9 9h6M9 13h6M9 17h3"/></svg>`,
+};
+
+const chip = (key, extra="") => `<span class="chip st-dot st-${key} ${extra}">${h(label("status", key))}</span>`;
+const priceHtml = l => `<div class="price"><strong>${fmt(l.rent)}</strong><span>${t("egp")}</span><span class="per">${h(label("period", l.period))}</span></div>`;
+const autoTag = l => l.autoApproved ? `<span class="chip st-auto">${t("autoTag")}</span>` : "";
+const STAR = `<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 1.6l2.6 5.3 5.8.8-4.2 4.1 1 5.8L10 14.9l-5.2 2.7 1-5.8L1.6 7.7l5.8-.8z"/></svg>`;
+const reviewsFor = id => (db.reviews||[]).filter(x => x.listingId===id).sort((a,b)=>b.createdAt.localeCompare(a.createdAt));
+function ratingOf(id){ const rs = reviewsFor(id); return rs.length ? {avg: rs.reduce((s,x)=>s+x.rating,0)/rs.length, count: rs.length} : {avg:0, count:0}; }
+const fmt1 = n => Number(n).toLocaleString(loc(), {minimumFractionDigits:1, maximumFractionDigits:1});
+const stars = v => `<span class="stars" role="img" aria-label="${fmt1(v)} ${t("outOf")}">${[1,2,3,4,5].map(i=>`<span class="st ${Math.round(v)>=i?"on":""}">${STAR}</span>`).join("")}</span>`;
+const ratingBadge = l => { const r = ratingOf(l.id); return r.count ? `<span class="rating-badge">${STAR}<b class="num">${fmt1(r.avg)}</b><span class="muted num">(${fmt(r.count)})</span></span>` : ""; };
+const canReview = id => db.requests.some(q => q.listingId===id && q.renterId===(me()||{}).id && q.status==="accepted");
+function reviewsSection(l, mode){
+  if(!l.id) return "";
+  const rs = reviewsFor(l.id), r = ratingOf(l.id);
+  let cta = "";
+  if(mode==="renter"){
+    const mine = rs.find(x => x.renterId===me().id);
+    cta = (mine || canReview(l.id)) ? `<div><button class="btn btn-sm btn-primary" data-act="nav" data-route="write-review" data-id="${l.id}" type="button">${mine?t("editReview"):t("writeReview")}</button></div>` : `<p class="small muted">${t("reviewEligibility")}</p>`;
+  }
+  const dist = [5,4,3,2,1].map(n => { const c = rs.filter(x=>x.rating===n).length; return `<div class="rv-bar"><span class="num">${n}</span><i><b style="width:${rs.length ? Math.round(c/rs.length*100) : 0}%"></b></i><span class="num">${fmt(c)}</span></div>`; }).join("");
+  const first = u => (u.name||"").replace(/\s*\(.*\)\s*$/, "");
+  return `<section class="panel stack" id="reviews"><div class="section-title"><h2>${t("reviews")}</h2></div>
+    ${r.count ? `<div class="rv-summary"><div class="stack-s" style="gap:4px"><div class="rv-big num">${fmt1(r.avg)}</div>${stars(r.avg)}<div class="small muted">${fmt(r.count)} ${t("reviewsWord")}</div></div><div class="rv-bars">${dist}</div></div>` : `<p class="muted">${t("noReviews")}. ${t("noReviewsSub")}</p>`}
+    ${cta}
+    ${rs.map(x => { const u = userById(x.renterId)||{}; return `<article class="rv"><div class="rv-head"><span class="avatar avatar-sm">${h(first(u).charAt(0)||"?")}</span><div style="min-width:0;flex:1"><b>${h(first(u))}</b><div class="small muted">${fmtDate(x.createdAt)}</div></div>${stars(x.rating)}</div><p>${h(x.text)}</p><div><span class="chip st-neutral">${x.seed?t("demoReview"):t("contactedVia")}</span></div></article>`; }).join("")}
+    <p class="small muted">${t("reviewDisclaimer")}</p></section>`;
+}
+const verifiedBtn = l => isVerified(l) ? `<button class="verified" data-act="explainVerified" type="button">${I.shield}${t("verified")}</button>` : "";
+const head = (title, opts={}) => `<div class="screen-head">${opts.noBack?"":`<button class="back" data-act="back" aria-label="${t("back")}" type="button">${I.back}</button>`}<div style="min-width:0;flex:1"><h1>${h(title)}</h1>${opts.sub?`<p class="muted small">${h(opts.sub)}</p>`:""}</div>${opts.right||""}</div>`;
+const fieldErr = k => tmp.errors[k] ? `<span class="err">${h(tmp.errors[k])}</span>` : "";
+const val = k => tmp.values[k] != null ? h(tmp.values[k]) : "";
+const EMPTY_ART = `<svg viewBox="0 0 64 44" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M10 34a22 22 0 0144 0z"/><circle cx="32" cy="9" r="3"/><path d="M4 39h56"/></svg>`;
+const empty = (title, sub, btn="") => `<div class="empty">${EMPTY_ART}<strong>${h(title)}</strong><span>${h(sub)}</span>${btn}</div>`;
+
+/* ================= commission ================= */
+function commissionText(){
+  const c = db.config.commission;
+  const rate = c.rate !== "" && !isNaN(parseFloat(c.rate)) ? `${fmt(parseFloat(c.rate))}%` : t("tbc");
+  const basis = label("basis", c.basis), payer = label("payer", c.payer), trig = label("trigger", c.trigger);
+  if(lang()==="ar") return `يتقاضى كيتشن فايندر عمولة قدرها [${rate}] من [${basis}] إذا تم إتمام الإيجار. تُدفع العمولة من قِبل [${payer}] عند [${trig}].`;
+  return `Kitchen Finder charges a commission of [${rate}] of the [${basis}] if a rental is completed. The commission is payable by [${payer}] when [${trig}].`;
+}
+function commissionNotice(l){
+  const c = db.config.commission; const r = parseFloat(c.rate);
+  let est;
+  if(isNaN(r) || c.basis !== "first-month") est = `<p class="small muted">${t("estimateNA")}</p>`;
+  else if(!l || l.period !== "month" || !(Number(l.rent) > 0)) est = `<p class="small muted">${t("estimateNAperiod")}</p>`;
+  else est = `<p><b>${t("estimate")}:</b> <span class="num">≈ ${fmt(Math.round(Number(l.rent)*r/100))}</span> ${t("egp")}</p><p class="small muted">${t("estimateNote")}</p>`;
+  return `<section class="notice" aria-labelledby="cn-h"><h3 id="cn-h">${t("commissionTitle")}</h3><p>${h(commissionText())}</p>${est}<p class="small">${t("noCommission")}</p></section>`;
+}
+
+/* ================= shell ================= */
+function topbar(){
+  const r = role();
+  return `<header class="topbar"><div class="wrap">
+    <button class="brand" data-act="goHome" type="button"><span class="brand-mark">KF</span><span>${t("appName")}<small>${t("egypt")}</small></span></button>
+    <div class="top-actions">
+      ${r==="admin"?`<span class="chip st-neutral">${t("navAdmin")}</span>`:""}
+      <button class="lang-btn" data-act="lang" type="button" aria-label="Switch language / تغيير اللغة">${lang()==="ar"?"English":"العربية"}</button>
+      ${r?`<button class="icon-btn" data-act="logout" type="button">${t("logout")}</button>`:""}
+    </div></div></header>
+    <div class="demo-strip"><div class="wrap">${t("demoStrip")}</div></div>`;
+}
+function bottomNav(){
+  const r = role(), cur = db.ui.route.name;
+  let items = [];
+  if(r==="renter"){
+    const n = db.requests.filter(q => q.renterId===me().id && q.status!=="sent" && !q.seenByRenter).length;
+    items = [["home","navHome",I.home,["home"]],["search","navSearch",I.search,["search","filters"]],["compare","navCompare",I.compare,["compare"],db.ui.compare.length],["requests","navRequests",I.inbox,["requests"],n]];
+  } else if(r==="provider"){
+    const n = db.requests.filter(q => q.providerId===me().id && q.status==="sent").length;
+    items = [["dashboard","navDashboard",I.grid,["dashboard","my-listing"]],["edit","navAdd",I.plus,["edit","preview-draft"]],["incoming","navIncoming",I.inbox,["incoming"],n]];
+  } else if(r==="admin"){
+    const n = db.listings.filter(l => l.status==="pending").length;
+    items = [["pending","navPending",I.review,["pending","review"],n]];
+  } else return "";
+  if(["listing","contact","viewing","preview-draft","edit","filters","write-review"].includes(cur) && r!=="admin") return "";
+  return `<nav class="bottomnav" aria-label="Main"><div class="wrap">${items.map(([route,key,icon,match,badge]) =>
+    `<button type="button" data-act="nav" data-route="${route}" ${match.includes(cur)?'aria-current="page"':""}>${icon}<span>${t(key)}</span>${badge?`<span class="badge-dot">${badge}</span>`:""}</button>`).join("")}</div></nav>`;
+}
+function compareTray(){
+  if(role()!=="renter" || !["home","search","listing"].includes(db.ui.route.name) || db.ui.compare.length<1) return "";
+  if(db.ui.route.name==="listing") return "";
+  return `<div class="cmp-tray"><div class="wrap"><button class="btn btn-primary" data-act="nav" data-route="compare" type="button">${I.compare.replace("<svg",'<svg width="18" height="18"')} ${t("compareN")} (${db.ui.compare.length})</button></div></div>`;
+}
+
+/* ================= views: shared ================= */
+const V = {};
+const demoRow = (initial, title, creds, act, email) => `<div class="demo-row"><span class="avatar">${initial}</span><div><b>${title}</b><div class="creds">${creds}</div></div><button class="btn btn-sm btn-primary" data-act="${act}" ${email?`data-email="${email}"`:""} type="button">${t("useAccount")}</button></div>`;
+V.welcome = () => {
+  const r = userById("u_r1")||{}, p = userById("u_p1")||{};
+  const first = u => (u.name||"").split(" ")[0];
+  return `<div class="stack">
+  <section class="hero">
+    <div class="hero-top">
+      <p class="eyebrow hero-eyebrow">${t("appName")} · ${t("egypt")}</p>
+      <h1>${t("heroTitle")}</h1>
+      <p class="hero-sub">${t("heroSub")}</p>
+      <div class="hero-actions"><button class="btn btn-cream" data-act="nav" data-route="signup-role" type="button">${t("signup")}</button><button class="btn btn-ghost-cream" data-act="nav" data-route="login" type="button">${t("login")}</button></div>
+    </div>
+    <div class="checker" aria-hidden="true"></div>
+    <div class="hero-art" aria-hidden="true">
+      <figure><img src="${demoPhoto(1)}" alt=""><figcaption>${h(areaName("new-cairo"))}</figcaption></figure>
+      <figure><img src="${demoPhoto(7)}" alt=""><figcaption>${h(areaName("maadi"))}</figcaption></figure>
+      <figure><img src="${demoPhoto(13)}" alt=""><figcaption>${h(areaName("zamalek"))}</figcaption></figure>
+    </div>
+    <p class="small" style="padding:0 20px 22px;opacity:.85">${t("heroWho")}</p>
+  </section>
+  <section class="panel stack-s">
+    <div class="section-title"><h2>${t("demoAccounts")}</h2></div>
+    ${demoRow(h(first(r).charAt(0)), `${t("renterDemo")} · ${h(first(r))}`, "renter@demo.eg · demo1234", "demoLogin", "renter@demo.eg")}
+    ${demoRow(h(first(p).charAt(0)), `${t("providerDemo")} · ${h(first(p))}`, "provider@demo.eg · demo1234", "demoLogin", "provider@demo.eg")}
+    ${demoRow("A", t("adminDemo"), "admin@demo.eg · admin1234", "demoAdmin", "")}
+  </section>
+  <div class="row">${tmp.confirmReset ? `<span class="small">${t("resetConfirm")}</span><button class="btn btn-sm btn-danger" data-act="resetDo" type="button">${t("confirmReset")}</button><button class="btn btn-sm" data-act="resetCancel" type="button">${t("cancel")}</button>` : `<button class="btn-link small" data-act="resetAsk" type="button">${t("resetDemo")}</button>`}</div>
+</div>`;
+};
+
+V["signup-role"] = () => `<form class="stack" data-form="role" novalidate>
+  ${head(t("chooseRole"), {sub:t("chooseRoleSub")})}
+  <fieldset class="stack-s" style="border:0;padding:0;margin:0"><legend class="vh">${t("accountType")}</legend>
+    <label class="role-card"><input type="radio" name="role" value="renter" ${db.ui.signupRole==="renter"?"checked":""}><span class="role-ill" aria-hidden="true">${I.search}</span><span><b>${t("roleRenter")}</b><span class="muted small">${t("roleRenterSub")}</span></span></label>
+    <label class="role-card"><input type="radio" name="role" value="provider" ${db.ui.signupRole==="provider"?"checked":""}><span class="role-ill" aria-hidden="true">${I.home}</span><span><b>${t("roleProvider")}</b><span class="muted small">${t("roleProviderSub")}</span></span></label>
+  </fieldset>
+  ${tmp.errors.role?`<div class="form-err">${t("pickRole")}</div>`:""}
+  <button class="btn btn-primary btn-block" type="submit">${t("continue")}</button>
+  <p class="small muted">${t("haveAccount")} <button class="btn-link" data-act="nav" data-route="login" type="button">${t("login")}</button></p>
+</form>`;
+
+V.signup = () => {
+  if(!db.ui.signupRole) return V["signup-role"]();
+  const F = (k, type, extra="") => `<div class="field ${tmp.errors[k]?"invalid":""}"><label for="su-${k}">${t(k)}</label><input class="input" id="su-${k}" name="${k}" type="${type}" value="${val(k)}" ${extra}>${extra.includes("data-hint")?"":""}${fieldErr(k)}</div>`;
+  return `<form class="stack" data-form="signup" novalidate>
+  ${head(t("createAccount"))}
+  <div class="panel panel-tight row between"><div><span class="eyebrow">${t("accountType")}</span><div><b>${db.ui.signupRole==="renter"?t("roleRenter"):t("roleProvider")}</b></div></div><button class="btn btn-sm" type="button" data-act="nav" data-route="signup-role">${t("change")}</button></div>
+  ${F("name","text",'autocomplete="name"')}
+  ${F("email","email",'autocomplete="email" inputmode="email"')}
+  <div class="field ${tmp.errors.phone?"invalid":""}"><label for="su-phone">${t("phone")}</label><input class="input" id="su-phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" value="${val("phone")}" placeholder="01012345678"><span class="hint">${t("phoneHint")}</span>${fieldErr("phone")}</div>
+  <div class="field ${tmp.errors.password?"invalid":""}"><label for="su-password">${t("password")}</label><input class="input" id="su-password" name="password" type="password" autocomplete="new-password"><span class="hint">${t("pwHint")}</span>${fieldErr("password")}</div>
+  <button class="btn btn-primary btn-block" type="submit">${t("signup")}</button>
+  <p class="small muted">${t("haveAccount")} <button class="btn-link" data-act="nav" data-route="login" type="button">${t("login")}</button></p>
+</form>`;
+};
+
+const loginForm = (form, title, sub) => `<form class="stack" data-form="${form}" novalidate>
+  ${head(title, {sub})}
+  ${tmp.errors.form?`<div class="form-err" role="alert">${h(tmp.errors.form)}</div>`:""}
+  <div class="field ${tmp.errors.email?"invalid":""}"><label for="${form}-email">${t("email")}</label><input class="input" id="${form}-email" name="email" type="email" autocomplete="username" inputmode="email" value="${val("email")}">${fieldErr("email")}</div>
+  <div class="field ${tmp.errors.password?"invalid":""}"><label for="${form}-pw">${t("password")}</label><input class="input" id="${form}-pw" name="password" type="password" autocomplete="current-password">${fieldErr("password")}</div>
+  <button class="btn btn-primary btn-block" type="submit">${t("login")}</button>
+  ${form==="login"?`<p class="small muted">${t("noAccount")} <button class="btn-link" data-act="nav" data-route="signup-role" type="button">${t("signup")}</button></p>`:""}
+</form>`;
+V.login = () => loginForm("login", t("loginTitle"), t("loginSub"));
+V["admin-login"] = () => loginForm("adminlogin", t("adminLogin"), t("adminLoginSub"));
+
+/* ================= views: renter ================= */
+function listingCard(l){
+  const inCmp = db.ui.compare.includes(l.id);
+  const extra = l.equipment.length - 3;
+  return `<article class="lcard">
+    <button class="photo-btn" data-act="open" data-id="${l.id}" type="button" aria-label="${h(l.title)}"><img src="${photoSrc(l.photos[0])}" alt="" loading="lazy">${chip(l.availability)}<span class="demo-tag">DEMO</span></button>
+    <div class="lcard-body">
+      <div class="row between"><div class="lcard-loc">${I.pin}${h(areaName(l.area))}</div>${ratingBadge(l)}</div>
+      <h3><a href="#" data-act="open" data-id="${l.id}">${h(l.title)}</a></h3>
+      ${priceHtml(l)}
+      <div class="small muted"><span class="num">${fmt(l.sizeSqm)}</span> ${t("sqm")} · ${h(label("readiness", l.readiness))}${l.availability==="unavailable"&&l.availableFrom?` · ${t("availableFrom")} ${fmtDate(l.availableFrom)}`:""}</div>
+      <div class="facil">${l.equipment.slice(0,3).map(e=>`<span class="tag">${h(label("equipment",e))}</span>`).join("")}${extra>0?`<span class="tag">+${extra} ${t("more")}</span>`:""}</div>
+      <div class="lcard-foot"><span class="row">${verifiedBtn(l)}${autoTag(l)}</span><label class="cmp"><input type="checkbox" data-change="compare" value="${l.id}" ${inCmp?"checked":""}>${t("compare")}</label></div>
+    </div></article>`;
+}
+
+V.home = () => {
+  const ls = visible();
+  const feat = ls.filter(l => l.availability==="available").slice(0,3);
+  const counts = {}; ls.forEach(l => counts[l.area] = (counts[l.area]||0)+1);
+  return `<div class="stack">
+    <section class="banner"><div class="banner-top"><h1>${t("hello")}, ${h((me().name||"").split(" ")[0])}</h1><p>${t("homeSub")}</p>
+      <form class="searchbar" data-form="search" role="search"><input class="input" name="q" type="search" placeholder="${t("searchPh")}" aria-label="${t("searchPh")}" value="${h(db.ui.filters.q)}"><button class="btn btn-cream" type="submit">${t("searchBtn")}</button></form></div>
+      <div class="checker checker-sm" aria-hidden="true"></div></section>
+    <section class="stack-s"><div class="section-title"><h2>${t("browseArea")}</h2></div><div class="area-grid">${Object.keys(ENUMS.area).filter(a=>counts[a]).map(a=>`<button class="area-chip" data-act="areaShortcut" data-area="${a}" type="button"><b>${h(areaName(a))}</b><span class="num">${fmt(counts[a])} ${t("results")}</span></button>`).join("")}</div></section>
+    <section class="stack-s"><div class="section-title"><h2>${t("featured")}</h2><button class="btn-link" data-act="nav" data-route="search" type="button">${t("seeAll")}</button></div>
+      <div class="cards">${feat.map(listingCard).join("")}</div></section>
+    <p class="small muted">${t("resultsNote")}</p>
+  </div>`;
+};
+
+function filterListings(){
+  const f = db.ui.filters, q = f.q.trim().toLowerCase();
+  let ls = visible().filter(l => {
+    if(q){
+      const hay = [l.title, l.address, l.description, ...ENUMS.area[l.area], ...l.equipment.flatMap(e=>ENUMS.equipment[e]||[]), ...l.utilities.flatMap(e=>ENUMS.utilities[e]||[])].join(" ").toLowerCase();
+      if(!q.split(/\s+/).every(w => hay.includes(w))) return false;
+    }
+    if(f.areas.length && !f.areas.includes(l.area)) return false;
+    if(f.coverage.length && !f.coverage.some(c => l.coverage.includes(c))) return false;
+    if(f.period && l.period !== f.period) return false;
+    if(f.min !== "" && l.rent < Number(f.min)) return false;
+    if(f.max !== "" && l.rent > Number(f.max)) return false;
+    if(f.availableOnly && l.availability !== "available") return false;
+    if(f.equipment.some(e => !l.equipment.includes(e))) return false;
+    if(f.utilities.some(e => !l.utilities.includes(e))) return false;
+    if(f.readiness.length && !f.readiness.includes(l.readiness)) return false;
+    if(f.minRating && ratingOf(l.id).avg < Number(f.minRating)) return false;
+    return true;
+  });
+  if(db.ui.sort==="rating") ls.sort((a,b)=>{ const ra=ratingOf(a.id), rb=ratingOf(b.id); return rb.avg-ra.avg || rb.count-ra.count; });
+  else if(db.ui.sort==="low") ls.sort((a,b)=>a.rent-b.rent); else if(db.ui.sort==="high") ls.sort((a,b)=>b.rent-a.rent);
+  else ls.sort((a,b)=> (b.decidedAt||"").localeCompare(a.decidedAt||""));
+  return ls;
+}
+function activeFilterCount(){ const f=db.ui.filters; return f.areas.length+f.coverage.length+(f.period?1:0)+(f.min!==""?1:0)+(f.max!==""?1:0)+(f.availableOnly?1:0)+(f.minRating?1:0)+f.equipment.length+f.utilities.length+f.readiness.length; }
+
+function mapView(ls){
+  const byArea = {}; const pins = ls.map((l,i) => { const k=l.area; byArea[k]=(byArea[k]||0)+1; const [x,y]=AREA_XY[k]||[200,150]; const n=byArea[k]-1; return {l, x:x+(n%2?14:-2)+ (n>1?6:0), y:y-4-(n>1?14:0)*(n%2?0:1), i:i+1}; });
+  const sel = ls.find(l=>l.id===db.ui.mapSel);
+  return `<div class="map"><svg viewBox="0 0 400 290" role="img" aria-label="${t("map")}">
+    <rect class="land" width="400" height="290"/>
+    <path class="nile" d="M170 -5 C176 60, 168 100, 182 150 S 196 240, 200 300"/>
+    ${Object.entries(AREA_XY).map(([a,[x,y]])=>`<circle class="area-ring" cx="${x}" cy="${y}" r="22"/><text class="area-lbl" x="${x}" y="${y+34}" text-anchor="middle">${h(areaName(a))}</text>`).join("")}
+    ${pins.map(p=>`<g class="pin ${sel&&sel.id===p.l.id?"sel":""}" data-act="mapPin" data-id="${p.l.id}" tabindex="0" role="button" aria-label="${h(p.l.title)}"><circle cx="${p.x}" cy="${p.y}" r="9"/><text x="${p.x}" y="${p.y+3}" text-anchor="middle">${p.i}</text></g>`).join("")}
+  </svg><div class="map-note">${t("mapNote")}</div></div>
+  ${sel ? `<div class="cards">${listingCard(sel)}</div>` : `<p class="small muted">${t("selectPin")}</p>`}`;
+}
+
+V.search = () => {
+  const ls = filterListings(), n = activeFilterCount(), f = db.ui.filters;
+  return `<div class="stack">
+    <form class="searchbar" data-form="search" role="search"><input class="input" name="q" type="search" placeholder="${t("searchPh")}" aria-label="${t("searchPh")}" value="${h(f.q)}"><button class="btn btn-primary" type="submit">${t("searchBtn")}</button></form>
+    <div class="row between">
+      <div class="row"><button class="btn btn-sm" data-act="nav" data-route="filters" type="button">${t("filters")}${n?` <span class="chip st-sent">${n}</span>`:""}</button>
+        ${n||f.q?`<button class="btn-link small" data-act="clearFilters" type="button">${t("clearFilters")}</button>`:""}</div>
+      <div class="seg" role="group" aria-label="${t("list")}/${t("map")}"><button type="button" data-act="view" data-v="list" aria-pressed="${db.ui.view==="list"}">${t("list")}</button><button type="button" data-act="view" data-v="map" aria-pressed="${db.ui.view==="map"}">${t("map")}</button></div>
+    </div>
+    <div class="row between"><p><b class="num">${fmt(ls.length)}</b> ${t("results")}</p>
+      <label class="row small">${t("sortBy")} <select class="input" style="min-height:34px;padding:4px 8px;width:auto" data-change="sort" id="sort-sel">
+        <option value="new" ${db.ui.sort==="new"?"selected":""}>${t("sortNew")}</option><option value="low" ${db.ui.sort==="low"?"selected":""}>${t("sortLow")}</option><option value="high" ${db.ui.sort==="high"?"selected":""}>${t("sortHigh")}</option><option value="rating" ${db.ui.sort==="rating"?"selected":""}>${t("sortRating")}</option></select></label></div>
+    ${!ls.length ? empty(t("noResults"), t("noResultsSub"), `<button class="btn" data-act="clearFilters" type="button">${t("clearFilters")}</button>`)
+      : db.ui.view==="map" ? mapView(ls) : `<div class="cards">${ls.map(listingCard).join("")}</div>`}
+    <p class="small muted">${t("resultsNote")}</p>
+  </div>`;
+};
+
+const checkGroup = (name, kind, selected) => `<div class="checks">${Object.keys(ENUMS[kind]).map(k=>`<label class="check"><input type="checkbox" name="${name}" value="${k}" ${selected.includes(k)?"checked":""}>${h(label(kind,k))}</label>`).join("")}</div>`;
+V.filters = () => { const f = db.ui.filters; return `<form class="stack" data-form="filters" novalidate>
+  ${head(t("filters"), {sub:t("filtersSub")})}
+  <fieldset class="panel stack-s"><legend class="lbl"><b>${t("area")}</b></legend>${checkGroup("areas","area",f.areas)}</fieldset>
+  <fieldset class="panel stack-s"><legend><b>${t("coverage")}</b></legend>${checkGroup("coverage","area",f.coverage)}</fieldset>
+  <fieldset class="panel stack-s"><legend><b>${t("rentRange")}</b></legend>
+    <div class="grid2"><div class="field"><label for="f-period">${t("period")}</label><select class="input" id="f-period" name="period"><option value="">${t("anyPeriod")}</option>${Object.keys(ENUMS.period).map(p=>`<option value="${p}" ${f.period===p?"selected":""}>${h(label("period",p))}</option>`).join("")}</select></div><div></div>
+    <div class="field"><label for="f-min">${t("minRent")}</label><input class="input num" id="f-min" name="min" type="number" min="0" inputmode="numeric" value="${h(f.min)}"></div>
+    <div class="field"><label for="f-max">${t("maxRent")}</label><input class="input num" id="f-max" name="max" type="number" min="0" inputmode="numeric" value="${h(f.max)}"></div></div></fieldset>
+  <fieldset class="panel stack-s"><legend><b>${t("availability")}</b></legend><label class="check"><input type="checkbox" name="availableOnly" ${f.availableOnly?"checked":""}>${t("availableOnly")}</label></fieldset>
+  <fieldset class="panel stack-s"><legend><b>${t("minRating")}</b></legend><select class="input" id="f-minRating" name="minRating" aria-label="${t("minRating")}"><option value="">${t("any")}</option>${["3","4","4.5"].map(v=>`<option value="${v}" ${f.minRating===v?"selected":""}>${fmt1(Number(v))}+ ★</option>`).join("")}</select></fieldset>
+  <fieldset class="panel stack-s"><legend><b>${t("equipment")}</b></legend>${checkGroup("equipment","equipment",f.equipment)}</fieldset>
+  <fieldset class="panel stack-s"><legend><b>${t("utilities")}</b></legend>${checkGroup("utilities","utilities",f.utilities)}</fieldset>
+  <fieldset class="panel stack-s"><legend><b>${t("readiness")}</b></legend>${checkGroup("readiness","readiness",f.readiness)}</fieldset>
+  <div class="actionbar"><div class="wrap"><button class="btn" type="button" data-act="clearFiltersStay">${t("clearFilters")}</button><button class="btn btn-primary" type="submit">${t("applyFilters")}</button></div></div>
+</form>`; };
+
+function detailBody(l, mode){
+  const owner = userById(l.ownerId) || {};
+  const list = (kind, arr) => arr && arr.length ? `<div class="facil">${arr.map(e=>`<span class="tag">${h(label(kind,e))}</span>`).join("")}</div>` : `<span class="muted">${t("noneSelected")}</span>`;
+  const photos = l.photos && l.photos.length ? l.photos : [{demo:0}];
+  return `<div class="gallery" aria-label="${t("photos")}">${photos.map((p,i)=>`<figure><img src="${photoSrc(p)}" alt="${t("photoOf")} ${i+1}">${typeof p==="string"?"":`<span class="demo-tag">DEMO</span>`}</figure>`).join("")}</div>
+  <div class="stack-s">
+    <div class="row">${chip(l.availability)}${mode!=="renter"?chip(l.status):""}${autoTag(l)}${verifiedBtn(l)}<span class="chip st-neutral">${t("demoListing")}</span></div>
+    <h1>${h(l.title || "—")}</h1>
+    <div class="lcard-loc">${I.pin}${h(areaName(l.area))} · ${h(l.address)}</div>
+    ${priceHtml(l)}
+    ${l.id && ratingOf(l.id).count ? `<div><button class="rating-badge" data-act="toReviews" type="button">${stars(ratingOf(l.id).avg)} <b class="num">${fmt1(ratingOf(l.id).avg)}</b><span class="muted">· ${fmt(ratingOf(l.id).count)} ${t("reviewsWord")}</span></button></div>` : ""}
+  </div>
+  <section class="panel"><dl class="kv">
+    <dt>${t("size")}</dt><dd><span class="num">${fmt(l.sizeSqm||0)}</span> ${t("sqm")}</dd>
+    <dt>${t("readiness")}</dt><dd>${h(label("readiness", l.readiness))}</dd>
+    <dt>${t("availability")}</dt><dd>${h(label("status", l.availability))}${l.availableFrom?` · ${t("availableFrom")} ${fmtDate(l.availableFrom)}`:""}</dd>
+    <dt>${t("schedule")}</dt><dd>${h(l.schedule || t("notProvided"))}</dd>
+    <dt>${t("deposit")}</dt><dd>${h(l.deposit || t("notProvided"))}</dd>
+    <dt>${t("utilityCharges")}</dt><dd>${h(l.utilityCharges || t("notProvided"))}</dd>
+  </dl></section>
+  ${l.description?`<section class="stack-s"><h2>${t("aboutSpace")}</h2><p>${h(l.description)}</p></section>`:""}
+  <section class="stack-s"><h2>${t("equipment")}</h2>${list("equipment", l.equipment)}</section>
+  <section class="stack-s"><h2>${t("utilities")}</h2>${list("utilities", l.utilities)}</section>
+  <section class="stack-s"><h2>${t("coverageShort")}</h2>${list("area", l.coverage)}</section>
+  <section class="panel stack-s"><h2>${t("cloudUse")}</h2>
+    <dl class="kv"><dt>${t("permittedUse")}</dt><dd>${h(l.permittedUse || t("notProvided"))}</dd><dt>${t("restrictions")}</dt><dd>${h(l.restrictions || t("notProvided"))}</dd></dl>
+    <p class="callout small">${t("useDisclaimer")}</p></section>
+  <section class="panel stack-s"><h2>${t("provider")}</h2>
+    <div class="row between"><div><b>${h(owner.name||"")}</b><div class="small muted creds">${h(owner.phone||"")} · ${h(owner.email||"")}</div></div>${verifiedBtn(l)}</div></section>
+  ${reviewsSection(l, mode)}`;
+}
+
+V.listing = ({id}) => {
+  const l = listing(id);
+  if(!l || l.status!=="approved") return `<div class="stack">${head("")}${empty(t("noResults"), t("noResultsSub"))}</div>`;
+  const inCmp = db.ui.compare.includes(l.id);
+  return `<div class="stack">
+    <div class="row between"><button class="back" data-act="back" aria-label="${t("back")}" type="button">${I.back}</button><label class="cmp"><input type="checkbox" data-change="compare" value="${l.id}" ${inCmp?"checked":""}>${t("compare")}</label></div>
+    ${detailBody(l,"renter")}
+    ${l.availability==="unavailable"?`<p class="callout callout-warn small">${t("unavailableNote")}</p>`:""}
+    <div class="actionbar"><div class="wrap"><button class="btn" data-act="nav" data-route="contact" data-id="${l.id}" type="button">${t("contactOwner")}</button><button class="btn btn-primary" data-act="nav" data-route="viewing" data-id="${l.id}" type="button">${t("requestViewing")}</button></div></div>
+  </div>`;
+};
+
+V.compare = () => {
+  const ls = db.ui.compare.map(listing).filter(l => l && l.status==="approved");
+  if(ls.length < 2) return `<div class="stack">${head(t("compareTitle"),{noBack:true})}${empty(t("compareEmpty"), t("compareEmptySub"), `<button class="btn btn-primary" data-act="nav" data-route="search" type="button">${t("findSpaces")}</button>`)}${ls.length?`<div class="cards">${ls.map(listingCard).join("")}</div>`:""}</div>`;
+  const tags = (kind, arr) => arr.map(e=>h(label(kind,e))).join(", ") || "—";
+  const rows = [
+    ["", l=>`<img src="${photoSrc(l.photos[0])}" alt=""><a href="#" data-act="open" data-id="${l.id}"><b>${h(l.title)}</b></a>`],
+    [t("rent"), l=>priceHtml(l)],
+    [t("rating"), l=>{ const r = ratingOf(l.id); return r.count ? `${stars(r.avg)} <b class="num">${fmt1(r.avg)}</b> <span class="muted num">(${fmt(r.count)})</span>` : `<span class="muted">${t("noReviews")}</span>`; }],
+    [t("area"), l=>h(areaName(l.area))],
+    [t("size"), l=>`<span class="num">${fmt(l.sizeSqm)}</span> ${t("sqm")}`],
+    [t("availability"), l=>chip(l.availability)+(l.availableFrom?`<div class="small muted">${t("availableFrom")} ${fmtDate(l.availableFrom)}</div>`:"")],
+    [t("readiness"), l=>h(label("readiness",l.readiness))],
+    [t("equipment"), l=>tags("equipment",l.equipment)],
+    [t("utilities"), l=>tags("utilities",l.utilities)],
+    [t("coverageShort"), l=>tags("area",l.coverage)],
+    [t("deposit"), l=>h(l.deposit||t("notProvided"))],
+    [t("permittedUse"), l=>h(l.permittedUse||"—")],
+    ["", l=>`<button class="btn btn-sm" data-act="cmpRemove" data-id="${l.id}" type="button">${t("remove")}</button>`],
+  ];
+  return `<div class="stack">${head(t("compareTitle"),{noBack:true})}
+    <div class="cmp-scroll"><table class="cmp-table"><tbody>${rows.map(([lab,fn])=>`<tr><th scope="row">${h(lab)}</th>${ls.map(l=>`<td>${fn(l)}</td>`).join("")}</tr>`).join("")}</tbody></table></div>
+    <p class="small muted">${t("useDisclaimer")}</p></div>`;
+};
+
+V["write-review"] = ({id}) => {
+  const l = listing(id); if(!l) return "";
+  const mine = reviewsFor(id).find(x => x.renterId===me().id);
+  if(!mine && !canReview(id)) return `<div class="stack">${head(t("writeReview"))}${listingMini(l)}${empty(t("writeReview"), t("reviewEligibility"))}</div>`;
+  if(tmp.values.rating==null && mine){ tmp.values.rating = mine.rating; tmp.values.text = mine.text; }
+  const sel = Number(tmp.values.rating||0);
+  return `<form class="stack" data-form="review" data-id="${l.id}" novalidate>${head(mine?t("editReview"):t("writeReview"))}${listingMini(l)}
+    <fieldset class="field ${tmp.errors.rating?"invalid":""}" style="border:0;padding:0;margin:0"><legend class="lbl" style="margin-bottom:6px"><b>${t("yourRating")}</b></legend>
+      <div class="star-input">${[1,2,3,4,5].map(i=>`<label class="${i<=sel?"on":""}"><input type="radio" name="rating" value="${i}" data-change="rating" ${sel===i?"checked":""}>${STAR}<span class="vh">${i} ${t("outOf")}</span></label>`).join("")}</div>${fieldErr("rating")}</fieldset>
+    <div class="field ${tmp.errors.text?"invalid":""}"><label for="rv-text">${t("yourReview")}</label><textarea class="input" id="rv-text" data-tmp="text" maxlength="800" placeholder="${t("reviewPh")}">${val("text")}</textarea>${fieldErr("text")}</div>
+    <p class="small muted">${t("reviewDisclaimer")}</p>
+    <button class="btn btn-primary btn-block" type="submit">${t("postReview")}</button></form>`;
+};
+const listingMini = l => `<div class="panel panel-tight row" style="flex-wrap:nowrap"><img class="req-thumb" src="${photoSrc(l.photos[0])}" alt=""><div style="min-width:0"><b>${h(l.title)}</b><div class="small muted">${h(areaName(l.area))} · ${fmt(l.rent)} ${t("egp")} ${h(label("period",l.period))}</div></div></div>`;
+
+V.contact = ({id}) => { const l = listing(id); if(!l) return ""; return `<form class="stack" data-form="contact" data-id="${l.id}" novalidate>
+  ${head(t("enquiryTitle"))}${listingMini(l)}
+  <div class="field"><label for="c-use">${t("intendedUse")}</label><input class="input" id="c-use" name="intendedUse" placeholder="${t("intendedPh")}" value="${val("intendedUse")}"></div>
+  <div class="field ${tmp.errors.message?"invalid":""}"><label for="c-msg">${t("yourMessage")}</label><textarea class="input" id="c-msg" name="message" placeholder="${t("messagePh")}" maxlength="1000">${val("message")}</textarea>${fieldErr("message")}</div>
+  <button class="btn btn-primary btn-block" type="submit">${t("send")}</button></form>`; };
+
+V.viewing = ({id}) => { const l = listing(id); if(!l) return "";
+  const slots = []; for(let hr=9; hr<=20; hr++){ slots.push(`${pad(hr)}:00`); if(hr<20) slots.push(`${pad(hr)}:30`); }
+  return `<form class="stack" data-form="viewing" data-id="${l.id}" novalidate>
+  ${head(t("viewingTitle"))}${listingMini(l)}
+  ${l.availability==="unavailable"?`<p class="callout callout-warn small">${t("unavailableNote")}</p>`:""}
+  <div class="grid2">
+    <div class="field ${tmp.errors.date?"invalid":""}"><label for="v-date">${t("date")}</label><input class="input" id="v-date" name="date" type="date" min="${addDays(1)}" value="${val("date")}">${fieldErr("date")}</div>
+    <div class="field ${tmp.errors.time?"invalid":""}"><label for="v-time">${t("time")}</label><select class="input" id="v-time" name="time"><option value="">—</option>${slots.map(s=>`<option ${tmp.values.time===s?"selected":""}>${s}</option>`).join("")}</select>${fieldErr("time")}</div>
+  </div>
+  <div class="field"><label for="v-note">${t("note")}</label><textarea class="input" id="v-note" name="message" maxlength="600">${val("message")}</textarea></div>
+  <p class="small muted">${t("schedule")}: ${h(l.schedule||t("notProvided"))}</p>
+  <button class="btn btn-primary btn-block" type="submit">${t("submitRequest")}</button></form>`; };
+
+function requestCard(q, side){
+  const l = listing(q.listingId) || {title:"—", photos:[{demo:0}], area:""};
+  const other = userById(side==="renter" ? q.providerId : q.renterId) || {};
+  const when = q.type==="viewing" ? `<div class="small"><b>${fmtDate(q.date)}</b> · <span class="num">${h(q.time)}</span></div>` : "";
+  let actions = "";
+  if(side==="provider" && q.status==="sent") actions = `<div class="field"><label class="small" for="note-${q.id}">${t("replyPh")}</label><input class="input" id="note-${q.id}"></div><div class="row"><button class="btn btn-sm btn-ok" data-act="decide" data-id="${q.id}" data-d="accepted" type="button">${t("accept")}</button><button class="btn btn-sm btn-danger" data-act="decide" data-id="${q.id}" data-d="declined" type="button">${t("decline")}</button></div>`;
+  const contact = side==="provider" ? `<div class="small"><span class="muted">${t("contactShared")}:</span> ${q.status==="accepted" ? `<span class="creds">${h(other.phone)} · ${h(other.email)}</span>` : t("contactAfterAccept")}</div>` : "";
+  return `<article class="req">
+    <div class="req-top"><img class="req-thumb" src="${photoSrc(l.photos[0])}" alt="">
+      <div class="req-main"><div class="row between"><span class="eyebrow">${q.type==="viewing"?t("viewing"):t("enquiry")}</span>${chip(q.status)}</div>
+        <b>${h(l.title)}</b><div class="small muted">${side==="renter"?h(other.name):`${t("renter")}: ${h(other.name)}`} · ${t("sentOn")} ${fmtDate(q.createdAt)}</div>${when}</div></div>
+    ${q.intendedUse?`<div class="small"><span class="muted">${t("intendedUse")}</span> ${h(q.intendedUse)}</div>`:""}
+    ${q.message?`<div class="req-msg">${h(q.message)}</div>`:""}
+    ${q.reply?`<div class="small"><b>${t("ownerReply")}:</b> ${h(q.reply)}</div>`:""}
+    ${contact}${actions}
+    ${side==="renter"&&l.id&&l.status==="approved"?`<div class="row"><button class="btn-link small" data-act="open" data-id="${l.id}" type="button">${t("openListing")}</button>${q.status==="accepted"?`<button class="btn btn-sm btn-primary" data-act="nav" data-route="write-review" data-id="${l.id}" type="button">${reviewsFor(l.id).some(x=>x.renterId===me().id)?t("editReview"):t("writeReview")}</button>`:""}</div>`:""}
+  </article>`;
+}
+const tabs = (key, cur) => `<div class="tabs" role="group">${[["all","all"],["enquiry","enquiries"],["viewing","viewings"]].map(([v,k])=>`<button class="tab" type="button" data-act="tab" data-key="${key}" data-v="${v}" aria-pressed="${cur===v}">${t(k)}</button>`).join("")}</div>`;
+V.requests = () => {
+  const mine = db.requests.filter(q => q.renterId===me().id).sort((a,b)=>b.createdAt.localeCompare(a.createdAt));
+  mine.forEach(q => { if(q.status!=="sent") q.seenByRenter = true; }); save();
+  const list = mine.filter(q => db.ui.reqTab==="all" || q.type===db.ui.reqTab);
+  return `<div class="stack">${head(t("myRequests"),{noBack:true})}${tabs("reqTab", db.ui.reqTab)}
+    ${list.length ? `<div class="stack-s">${list.map(q=>requestCard(q,"renter")).join("")}</div>` : empty(t("noRequests"), t("noRequestsSub"), `<button class="btn btn-primary" data-act="nav" data-route="search" type="button">${t("findSpaces")}</button>`)}</div>`;
+};
+
+/* ================= views: provider ================= */
+V.dashboard = () => {
+  const u = me(), mine = db.listings.filter(l => l.ownerId===u.id).sort((a,b)=>(b.submittedAt||"").localeCompare(a.submittedAt||""));
+  const reqs = db.requests.filter(q => q.providerId===u.id);
+  const newEnq = reqs.filter(q => q.status==="sent");
+  const today = addDays(0);
+  const upcoming = reqs.filter(q => q.type==="viewing" && q.status!=="declined" && q.date>=today).sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time));
+  return `<div class="stack">
+    ${head(t("dashTitle"),{noBack:true, sub:u.name})}
+    <div class="stats"><div class="stat"><b>${fmt(mine.length)}</b><span>${t("myListings")}</span></div><div class="stat"><b>${fmt(newEnq.length)}</b><span>${t("newEnquiries")}</span></div><div class="stat"><b>${fmt(upcoming.length)}</b><span>${t("upcomingViewings")}</span></div></div>
+    <section class="stack-s"><div class="section-title"><h2>${t("myListings")}</h2><button class="btn btn-sm btn-primary" data-act="newListing" type="button">+ ${t("addListing")}</button></div>
+      ${mine.length ? mine.map(l=>`<article class="mylist"><img src="${photoSrc(l.photos[0])}" alt="">
+        <div class="mylist-main"><div class="row">${chip(l.status)}${autoTag(l)}${l.status==="approved"?chip(l.availability):""}${verifiedBtn(l)}</div>
+          <b>${h(l.title)}</b><div class="small muted">${h(areaName(l.area))} · ${fmt(l.rent)} ${t("egp")} ${h(label("period",l.period))}</div>${ratingBadge(l)}
+          ${l.status==="pending"?`<p class="small muted">${t("pendingNote")}</p>`:""}
+          ${l.status==="rejected"?`<div class="callout callout-bad small"><b>${t("rejectedReason")}:</b> ${h(l.rejectReason)}</div>`:""}
+          <div class="row"><label class="switch"><input type="checkbox" data-change="avail" value="${l.id}" ${l.availability==="available"?"checked":""}>${t("availableToggle")}</label></div>
+          <div class="row"><button class="btn btn-sm" data-act="editListing" data-id="${l.id}" type="button">${t("edit")}</button><button class="btn btn-sm" data-act="nav" data-route="my-listing" data-id="${l.id}" type="button">${t("preview")}</button></div>
+        </div></article>`).join("") : empty(t("noListings"), t("noListingsSub"), `<button class="btn btn-primary" data-act="newListing" type="button">${t("addListing")}</button>`)}
+    </section>
+    <section class="stack-s"><div class="section-title"><h2>${t("newEnquiries")}</h2><button class="btn-link" data-act="nav" data-route="incoming" type="button">${t("seeAll")}</button></div>
+      ${newEnq.length ? newEnq.slice(0,3).map(q=>requestCard(q,"provider")).join("") : `<p class="muted small">${t("nothingNew")}</p>`}</section>
+    <section class="stack-s"><div class="section-title"><h2>${t("upcomingViewings")}</h2></div>
+      ${upcoming.length ? upcoming.map(q=>{const l=listing(q.listingId)||{}; const r=userById(q.renterId)||{}; return `<div class="panel panel-tight row between"><div><b class="num">${fmtDate(q.date)} · ${h(q.time)}</b><div class="small muted">${h(l.title)} · ${h(r.name)}</div></div>${chip(q.status)}</div>`;}).join("") : `<p class="muted small">${t("noViewings")}</p>`}</section>
+  </div>`;
+};
+
+function blankDraft(){ return {id:"", title:"", description:"", area:"", address:"", rent:"", period:"month", deposit:"", utilityCharges:"", sizeSqm:"", equipment:[], utilities:[], coverage:[],
+  availability:"available", availableFrom:"", schedule:"", readiness:"ready", permittedUse:"", restrictions:"", photos:[], ack:false}; }
+
+V.edit = () => {
+  if(!db.ui.draft){ db.ui.draft = blankDraft(); save(); }
+  const d = db.ui.draft, E = tmp.errors;
+  const txt = (k, lab, ph="", type="text", extra="") => `<div class="field ${E[k]?"invalid":""}"><label for="e-${k}">${lab}</label><input class="input ${type==="number"?"num":""}" id="e-${k}" data-bind="${k}" type="${type}" placeholder="${h(ph)}" value="${h(d[k])}" ${extra}>${fieldErr(k)}</div>`;
+  const sel = (k, lab, kind, blank) => `<div class="field ${E[k]?"invalid":""}"><label for="e-${k}">${lab}</label><select class="input" id="e-${k}" data-bind="${k}">${blank?`<option value="">—</option>`:""}${Object.keys(ENUMS[kind]).map(o=>`<option value="${o}" ${d[k]===o?"selected":""}>${h(label(kind,o))}</option>`).join("")}</select>${fieldErr(k)}</div>`;
+  const arr = (k, kind) => `<div class="checks">${Object.keys(ENUMS[kind]).map(o=>`<label class="check"><input type="checkbox" data-arr="${k}" value="${o}" ${d[k].includes(o)?"checked":""}>${h(label(kind,o))}</label>`).join("")}</div>`;
+  const existing = d.id && listing(d.id);
+  return `<form class="stack" data-form="edit" novalidate>
+    ${head(d.id?t("editTitle"):t("addTitle"))}
+    <p class="callout callout-info small">${t("demoAutoNote")}</p>
+    ${Object.keys(E).length?`<div class="form-err" role="alert">${t("errFix")}</div>`:""}
+    <section class="panel stack"><h2>${t("spaceDetails")}</h2>
+      ${txt("title", t("title"), t("titlePh"), "text", 'maxlength="90"')}
+      <div class="grid2">${sel("area", t("area"), "area", true)}${txt("sizeSqm", t("sizeSqm"), "", "number", 'min="1" inputmode="numeric"')}</div>
+      ${txt("address", t("address"))}
+      <div class="field"><label for="e-description">${t("description")}</label><textarea class="input" id="e-description" data-bind="description" placeholder="${t("descPh")}">${h(d.description)}</textarea></div>
+      ${sel("readiness", t("readiness"), "readiness")}
+    </section>
+    <section class="panel stack-s"><h2>${t("photos")}</h2><p class="small muted">${t("photosHint")}</p>
+      <div class="photos-edit">${d.photos.map((p,i)=>`<figure><img src="${photoSrc(p)}" alt="${t("photoOf")} ${i+1}"><button class="rm" type="button" data-act="rmPhoto" data-i="${i}" aria-label="${t("remove")}">×</button></figure>`).join("")}</div>
+      <div class="row"><label class="btn btn-sm" for="e-upload">${t("addPhotos")}</label><input id="e-upload" class="vh" type="file" accept="image/*" multiple data-change="upload"><button class="btn btn-sm" type="button" data-act="addDemoPhoto">${t("addPlaceholder")}</button></div>${fieldErr("photos")}
+    </section>
+    <section class="panel stack"><h2>${t("pricing")}</h2>
+      <div class="grid2">${txt("rent", t("rentEgp"), "", "number", 'min="1" inputmode="numeric"')}${sel("period", t("period"), "period")}</div>
+      <div class="grid2">${txt("deposit", t("deposit"), t("depositPh"))}${txt("utilityCharges", t("utilityCharges"), t("utilPh"))}</div>
+    </section>
+    <section class="panel stack-s"><h2>${t("equipment")}</h2>${arr("equipment","equipment")}</section>
+    <section class="panel stack-s"><h2>${t("utilities")}</h2>${arr("utilities","utilities")}</section>
+    <section class="panel stack-s"><h2>${t("coverageShort")}</h2>${arr("coverage","area")}${fieldErr("coverage")}</section>
+    <section class="panel stack"><h2>${t("availSection")}</h2>
+      <div class="grid2">${sel("availability", t("availability"), "status_avail")}${txt("availableFrom", t("availableFrom"), "", "date")}</div>
+      ${txt("schedule", t("schedule"), t("schedulePh"))}
+    </section>
+    <section class="panel stack"><h2>${t("useAndRules")}</h2>
+      <div class="field ${E.permittedUse?"invalid":""}"><label for="e-permittedUse">${t("permittedUse")} <span class="muted small">(${t("optional")})</span></label><textarea class="input" id="e-permittedUse" data-bind="permittedUse" placeholder="${t("permittedPh")}">${h(d.permittedUse)}</textarea>${fieldErr("permittedUse")}</div>
+      <div class="field"><label for="e-restrictions">${t("restrictions")}</label><textarea class="input" id="e-restrictions" data-bind="restrictions" placeholder="${t("restrictionsPh")}">${h(d.restrictions)}</textarea></div>
+    </section>
+    ${commissionNotice(d)}
+    <label class="check ${E.ack?"invalid":""}"><input type="checkbox" data-bind-bool="ack" ${d.ack?"checked":""}>${t("ackCommission")}</label>${fieldErr("ack")}
+    <div class="actionbar"><div class="wrap"><button class="btn" type="button" data-act="back">${t("cancel")}</button><button class="btn btn-primary" type="submit">${t("previewSubmit")}</button></div></div>
+  </form>`;
+};
+ENUMS.status_avail = { available:ENUMS.status.available, unavailable:ENUMS.status.unavailable };
+
+V["preview-draft"] = () => {
+  const d = db.ui.draft; if(!d) return "";
+  const pv = Object.assign({}, d, {ownerId:me().id, status:"pending", verification:(d.id&&listing(d.id)||{}).verification||{}, rent:Number(d.rent), sizeSqm:Number(d.sizeSqm)});
+  return `<div class="stack">${head(t("previewTitle"))}${detailBody(pv,"provider")}${commissionNotice(pv)}
+    <div class="actionbar"><div class="wrap"><button class="btn" type="button" data-act="back">${t("backToEdit")}</button><button class="btn btn-primary" type="button" data-act="submitListing">${t("publishDemo")}</button></div></div></div>`;
+};
+V["my-listing"] = ({id}) => { const l = listing(id); if(!l || l.ownerId!==me().id) return "";
+  return `<div class="stack">${head(t("previewTitle"))}
+    ${l.status==="rejected"?`<div class="callout callout-bad"><b>${t("rejectedReason")}:</b> ${h(l.rejectReason)}</div>`:""}
+    ${l.status==="pending"?`<p class="callout callout-warn small">${t("pendingNote")}</p>`:""}
+    ${detailBody(l,"provider")}${commissionNotice(l)}
+    <button class="btn btn-primary btn-block" data-act="editListing" data-id="${l.id}" type="button">${t("edit")}</button></div>`; };
+
+V.incoming = () => {
+  const reqs = db.requests.filter(q => q.providerId===me().id && (db.ui.inTab==="all" || q.type===db.ui.inTab))
+    .sort((a,b)=> (a.status==="sent"?0:1)-(b.status==="sent"?0:1) || b.createdAt.localeCompare(a.createdAt));
+  return `<div class="stack">${head(t("incomingTitle"),{noBack:true})}${tabs("inTab", db.ui.inTab)}
+    ${reqs.length ? `<div class="stack-s">${reqs.map(q=>requestCard(q,"provider")).join("")}</div>` : empty(t("noIncoming"), t("noIncomingSub"))}</div>`;
+};
+
+/* ================= views: admin ================= */
+V.pending = () => {
+  const pend = db.listings.filter(l => l.status==="pending").sort((a,b)=>(a.submittedAt||"").localeCompare(b.submittedAt||""));
+  const done = db.listings.filter(l => l.status!=="pending" && l.decidedAt).sort((a,b)=>b.decidedAt.localeCompare(a.decidedAt)).slice(0,5);
+  const c = db.config.commission;
+  const opt = (kind, cur) => Object.keys(ENUMS[kind]).map(k=>`<option value="${k}" ${cur===k?"selected":""}>${h(label(kind,k))}</option>`).join("");
+  return `<div class="stack">${head(t("pendingTitle"),{noBack:true, sub:t("pendingSub")})}
+    ${pend.length ? pend.map(l => { const o = userById(l.ownerId)||{}; return `<article class="mylist"><img src="${photoSrc(l.photos[0])}" alt="">
+      <div class="mylist-main"><div class="row">${chip("pending")}${l.id && l.decidedAt?`<span class="chip st-neutral">${t("edit")}</span>`:""}</div>
+        <b>${h(l.title)}</b><div class="small muted">${h(o.name)} · ${h(areaName(l.area))} · ${fmt(l.rent)} ${t("egp")} ${h(label("period",l.period))}</div>
+        <div class="small muted">${t("submittedOn")} ${fmtDate(l.submittedAt)}</div>
+        ${tmp.quickReject===l.id ? `<div class="field ${tmp.errors.reason?"invalid":""}"><label for="qr-${l.id}">${t("reasonLabel")}</label><textarea class="input" id="qr-${l.id}">${val("reason")}</textarea>${fieldErr("reason")}</div>
+          <div class="row"><button class="btn btn-sm btn-danger" data-act="rejectQuick" data-id="${l.id}" type="button">${t("reject")}</button><button class="btn btn-sm" data-act="cancelQuick" type="button">${t("cancel")}</button></div>`
+        : `<div class="row"><button class="btn btn-sm btn-primary" data-act="nav" data-route="review" data-id="${l.id}" type="button">${t("review")}</button><button class="btn btn-sm btn-ok" data-act="approve" data-id="${l.id}" type="button">${t("approve")}</button><button class="btn btn-sm btn-danger" data-act="askReject" data-id="${l.id}" type="button">${t("reject")}</button></div>`}
+      </div></article>`; }).join("") : empty(t("noPending"), t("noPendingSub"))}
+    <section class="stack-s"><div class="section-title"><h2>${t("decided")}</h2></div>${done.map(l=>`<div class="panel panel-tight row between"><div style="min-width:0"><b>${h(l.title)}</b><div class="small muted">${fmtDate(l.decidedAt)}</div></div><div class="row">${chip(l.status)}${autoTag(l)}<button class="btn btn-sm" data-act="nav" data-route="review" data-id="${l.id}" type="button">${t("review")}</button></div></div>`).join("")}</section>
+    <details class="panel"><summary>${t("commissionSettings")}</summary>
+      <form class="stack" data-form="commission" style="margin-top:12px" novalidate><p class="small muted">${t("commissionSettingsSub")}</p>
+        <div class="grid2"><div class="field"><label for="cs-rate">${t("ratePct")}</label><input class="input num" id="cs-rate" name="rate" type="number" min="0" max="100" step="0.1" placeholder="${t("tbc")}" value="${h(c.rate)}"></div>
+        <div class="field"><label for="cs-basis">${t("basis")}</label><select class="input" id="cs-basis" name="basis">${opt("basis",c.basis)}</select></div>
+        <div class="field"><label for="cs-payer">${t("payer")}</label><select class="input" id="cs-payer" name="payer">${opt("payer",c.payer)}</select></div>
+        <div class="field"><label for="cs-trigger">${t("trigger")}</label><select class="input" id="cs-trigger" name="trigger">${opt("trigger",c.trigger)}</select></div></div>
+        <p class="callout small">${h(commissionText())}</p>
+        <button class="btn" type="submit">${t("saveSettings")}</button></form></details>
+  </div>`;
+};
+
+V.review = ({id}) => {
+  const l = listing(id); if(!l) return "";
+  const o = userById(l.ownerId) || {}, v = l.verification || {};
+  return `<div class="stack">${head(t("reviewTitle"))}
+    <section class="panel stack-s"><h2>${t("providerInfo")}</h2>
+      <dl class="kv"><dt>${t("name")}</dt><dd>${h(o.name)}</dd><dt>${t("email")}</dt><dd class="creds">${h(o.email)}</dd><dt>${t("phone")}</dt><dd class="creds">${h(o.phone)}</dd><dt>${t("memberSince")}</dt><dd>${fmtDate(o.createdAt)}</dd><dt>${t("status")}</dt><dd>${chip(l.status)}</dd></dl></section>
+    <section class="panel stack-s"><h2>${t("verification")}</h2>
+      <h3 class="small">${t("docsTitle")}</h3>
+      ${(v.docs && v.docs.length ? v.docs : ["DEMO-national-id-PLACEHOLDER.pdf","DEMO-authority-to-let-letter-PLACEHOLDER.pdf"]).map(dname=>`<div class="doc">${I.doc}<span class="creds">${h(dname)}</span></div>`).join("")}
+      <label class="check"><input type="checkbox" data-verif="identity" data-id="${l.id}" ${v.identity?"checked":""}>${t("chkIdentity")}</label>
+      <label class="check"><input type="checkbox" data-verif="authority" data-id="${l.id}" ${v.authority?"checked":""}>${t("chkAuthority")}</label>
+      <label class="check"><input type="checkbox" data-verif="details" data-id="${l.id}" ${v.details?"checked":""}>${t("chkDetails")}</label>
+      <p class="small muted">${t("verifNote")}</p></section>
+    ${detailBody(l,"admin")}
+    <section class="panel stack"><h2>${t("decision")}</h2>
+      <div class="field ${tmp.errors.reason?"invalid":""}"><label for="rv-reason">${t("reasonLabel")}</label><textarea class="input" id="rv-reason">${val("reason") || h(l.rejectReason)}</textarea>${fieldErr("reason")}</div>
+      <div class="row"><button class="btn btn-primary" data-act="approve" data-id="${l.id}" type="button">${t("approve")}</button><button class="btn btn-danger" data-act="rejectReview" data-id="${l.id}" type="button">${t("reject")}</button></div>
+    </section></div>`;
+};
+
+/* ================= render & guards ================= */
+const NEEDS = { home:"renter", search:"renter", filters:"renter", listing:"renter", "write-review":"renter", compare:"renter", contact:"renter", viewing:"renter", requests:"renter",
+  dashboard:"provider", edit:"provider", "preview-draft":"provider", "my-listing":"provider", incoming:"provider", pending:"admin", review:"admin" };
+const PUBLIC = ["welcome","signup-role","signup","login","admin-login"];
+function render(){
+  document.documentElement.lang = lang(); document.documentElement.dir = lang()==="ar" ? "rtl" : "ltr";
+  let r = db.ui.route; const rl = role();
+  if(NEEDS[r.name] && NEEDS[r.name] !== rl){ r = db.ui.route = {name:homeFor(rl), params:{}}; }
+  if(PUBLIC.includes(r.name) && rl){ r = db.ui.route = {name:homeFor(rl), params:{}}; }
+  const view = V[r.name] || V.welcome;
+  document.getElementById("app").innerHTML = topbar() + `<main class="main"><div class="wrap">${view(r.params||{})}</div></main>` + bottomNav() + compareTray() + (tmp.modal||"");
+  document.title = "Kitchen Finder Egypt";
+}
+
+/* ================= actions ================= */
+function login(user){ db.session = {userId:user.id, adminId:null}; db.ui.history = []; db.ui.compare = []; db.ui.draft = null; db.ui.filters = emptyFilters(); go(homeFor(user.role), {}, {replace:true}); }
+function decideListing(id, status, reason){
+  const l = listing(id); if(!l) return;
+  l.status = status; l.autoApproved = false; l.rejectReason = status==="rejected" ? reason : ""; l.decidedAt = new Date().toISOString();
+  if(status==="approved") l.verification.details = true;
+  save(); toast(status==="approved" ? t("approvedT") : t("rejectedT"));
+  go("pending", {}, {replace:true}); db.ui.history = [];
+}
+const A = {
+  back, nav: el => el.dataset.route==="edit" && !el.dataset.id ? A.newListing() : go(el.dataset.route, el.dataset.id ? {id:el.dataset.id} : {}),
+  goHome: () => go(homeFor(role()), {}),
+  open: (el, e) => { e.preventDefault(); go("listing", {id:el.dataset.id}); },
+  lang: () => { db.ui.lang = lang()==="ar" ? "en" : "ar"; save(); render(); },
+  logout: () => { db.session = {userId:null, adminId:null}; db.ui.history = []; db.ui.draft = null; db.ui.signupRole = ""; go("welcome", {}, {replace:true}); },
+  demoLogin: el => { const u = db.users.find(x => x.email===el.dataset.email); if(u){ login(u); toast(`${t("welcomeBack")}, ${u.name}`); } },
+  demoAdmin: () => { const a = db.admins[0]; db.session = {userId:null, adminId:a.id}; db.ui.history = []; go("pending", {}, {replace:true}); toast(`${t("welcomeBack")}, ${a.name}`); },
+  toReviews: () => { const el = document.getElementById("reviews"); if(el) el.scrollIntoView({behavior:"smooth", block:"start"}); },
+  resetAsk: () => { tmp.confirmReset = true; render(); },
+  resetCancel: () => { tmp.confirmReset = false; render(); },
+  resetDo: () => { db = seed(); save(); tmp = {errors:{},values:{}}; render(); toast(t("resetDone")); },
+  areaShortcut: el => { db.ui.filters = emptyFilters(); db.ui.filters.areas = [el.dataset.area]; go("search"); },
+  clearFilters: () => { db.ui.filters = emptyFilters(); save(); render(); },
+  clearFiltersStay: () => { const q = db.ui.filters.q; db.ui.filters = emptyFilters(); db.ui.filters.q = q; save(); render(); },
+  view: el => { db.ui.view = el.dataset.v; save(); render(); },
+  mapPin: el => { db.ui.mapSel = el.dataset.id; save(); render(); },
+  cmpRemove: el => { db.ui.compare = db.ui.compare.filter(x => x!==el.dataset.id); save(); render(); },
+  tab: el => { db.ui[el.dataset.key] = el.dataset.v; save(); render(); },
+  explainVerified: () => { tmp.modal = `<div role="dialog" aria-modal="true" aria-labelledby="vm-h" style="position:fixed;inset:0;z-index:60;background:rgba(10,16,15,.5);display:grid;place-items:center;padding:16px" data-act="closeModal"><div class="panel stack-s" style="max-width:440px" data-stop="1"><h2 id="vm-h">${t("verifiedTitle")}</h2><p>${t("verifiedBody")}</p><button class="btn btn-primary" data-act="closeModal" type="button">${t("close")}</button></div></div>`; render(); },
+  closeModal: (el, e) => { if(e.target.closest("[data-stop]") && !e.target.closest("button")) return; tmp.modal = ""; render(); },
+  decide: el => { const q = db.requests.find(x => x.id===el.dataset.id); if(!q) return; const note = document.getElementById("note-"+q.id); q.status = el.dataset.d; q.reply = note ? note.value.trim() : ""; q.decidedAt = new Date().toISOString(); save(); render(); toast(q.status==="accepted" ? t("accepted") : t("declined")); },
+  newListing: () => { db.ui.draft = blankDraft(); go("edit"); },
+  editListing: el => { const l = listing(el.dataset.id); if(!l) return; db.ui.draft = JSON.parse(JSON.stringify(l)); db.ui.draft.ack = false; go("edit"); },
+  rmPhoto: el => { db.ui.draft.photos.splice(Number(el.dataset.i),1); save(); render(); },
+  addDemoPhoto: () => { db.ui.draft.photos.push({demo: Math.floor(Math.random()*60)}); save(); render(); },
+  submitListing: () => {
+    const d = db.ui.draft, now = new Date().toISOString();
+    const clean = { title:d.title.trim(), description:d.description.trim(), area:d.area, address:d.address.trim(), rent:Number(d.rent), period:d.period, deposit:d.deposit.trim(), utilityCharges:d.utilityCharges.trim(),
+      sizeSqm:Number(d.sizeSqm), equipment:d.equipment.slice(), utilities:d.utilities.slice(), coverage:d.coverage.slice(), availability:d.availability, availableFrom:d.availableFrom, schedule:d.schedule.trim(),
+      readiness:d.readiness, permittedUse:d.permittedUse.trim(), restrictions:d.restrictions.trim(), photos:d.photos.slice() };
+    let msg = t("submitted");
+    if(d.id){
+      const l = listing(d.id);
+      const availOnly = l.status==="approved" && Object.keys(clean).every(k => ["availability","availableFrom","schedule"].includes(k) || JSON.stringify(clean[k])===JSON.stringify(l[k]));
+      Object.assign(l, clean);
+      if(availOnly) msg = t("savedLive"); else { l.status = "approved"; l.autoApproved = true; l.rejectReason = ""; l.submittedAt = now; l.decidedAt = now; msg = t("autoApprovedMsg"); }
+    } else {
+      msg = t("autoApprovedMsg");
+      db.listings.push(Object.assign({ id:uid("l"), ownerId:me().id, status:"approved", autoApproved:true, rejectReason:"", submittedAt:now, decidedAt:now,
+        verification:{identity:false, authority:false, details:false, docs:["DEMO-national-id-PLACEHOLDER.pdf","DEMO-authority-to-let-letter-PLACEHOLDER.pdf"]} }, clean));
+    }
+    db.ui.draft = null;
+    if(!save()){ toast(t("storageFull")); return; }
+    db.ui.history = []; go("dashboard", {}, {replace:true}); toast(msg);
+  },
+  approve: el => decideListing(el.dataset.id, "approved", ""),
+  askReject: el => { tmp.quickReject = el.dataset.id; tmp.errors = {}; render(); const ta = document.getElementById("qr-"+el.dataset.id); if(ta) ta.focus(); },
+  cancelQuick: () => { tmp.quickReject = null; tmp.errors = {}; render(); },
+  rejectQuick: el => { const r = (document.getElementById("qr-"+el.dataset.id)||{}).value||""; if(r.trim().length < 5){ tmp.errors = {reason:t("errReason")}; tmp.values = {reason:r}; render(); return; } decideListing(el.dataset.id, "rejected", r.trim()); },
+  rejectReview: el => { const r = (document.getElementById("rv-reason")||{}).value||""; if(r.trim().length < 5){ tmp.errors = {reason:t("errReason")}; tmp.values = {reason:r}; render(); document.getElementById("rv-reason").focus(); return; } decideListing(el.dataset.id, "rejected", r.trim()); },
+};
+
+/* ================= forms ================= */
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+const PHONE_RE = /^(\+20|0020|0)?1[0125]\d{8}$/;
+const normPhone = p => { const s = p.replace(/[\s-]/g,""); const m = s.match(/1[0125]\d{8}$/); return m ? "0"+m[0] : s; };
+const FORMS = {
+  search: f => { db.ui.filters.q = f.q.value.trim(); if(db.ui.route.name==="search"){ save(); render(); } else go("search"); },
+  role: f => { const r = f.querySelector('input[name="role"]:checked'); if(!r){ tmp.errors = {role:true}; render(); return; } db.ui.signupRole = r.value; go("signup"); },
+  signup: f => {
+    const el = f.elements, v = {name:el.namedItem("name").value.trim(), email:el.namedItem("email").value.trim().toLowerCase(), phone:el.namedItem("phone").value.trim(), password:el.namedItem("password").value}, E = {};
+    if(!v.name) E.name = t("errRequired");
+    if(!EMAIL_RE.test(v.email)) E.email = t("errEmail");
+    else if(db.users.some(u=>u.email===v.email) || db.admins.some(a=>a.email===v.email)) E.email = t("errEmailTaken");
+    if(!PHONE_RE.test(v.phone.replace(/[\s-]/g,""))) E.phone = t("errPhone");
+    if(v.password.length < 8) E.password = t("errPw");
+    if(!["renter","provider"].includes(db.ui.signupRole)) { go("signup-role"); return; }
+    if(Object.keys(E).length){ tmp = {errors:E, values:{name:v.name, email:v.email, phone:v.phone}}; render(); focusFirstError(); return; }
+    const u = {id:uid("u"), role:db.ui.signupRole, name:v.name, email:v.email, phone:normPhone(v.phone), password:v.password, createdAt:new Date().toISOString()};
+    db.users.push(u); db.ui.signupRole = ""; login(u); toast(t("accountCreated"));
+  },
+  login: f => {
+    const email = f.email.value.trim().toLowerCase(), pw = f.password.value, E = {};
+    if(!email) E.email = t("errRequired"); if(!pw) E.password = t("errRequired");
+    if(Object.keys(E).length){ tmp = {errors:E, values:{email}}; render(); return; }
+    const u = db.users.find(x => x.email===email && x.password===pw);
+    if(!u){ const isAdmin = db.admins.some(a => a.email===email); tmp = {errors:{form: isAdmin ? t("errAdminUseAdmin") : t("errLogin")}, values:{email}}; render(); return; }
+    login(u); toast(`${t("welcomeBack")}, ${u.name}`);
+  },
+  adminlogin: f => {
+    const email = f.email.value.trim().toLowerCase(), pw = f.password.value;
+    const a = db.admins.find(x => x.email===email && x.password===pw);
+    if(!a){ tmp = {errors:{form:t("errNotAdmin")}, values:{email}}; render(); return; }
+    db.session = {userId:null, adminId:a.id}; db.ui.history = []; go("pending", {}, {replace:true});
+  },
+  filters: f => {
+    const all = n => [...f.querySelectorAll(`input[name="${n}"]:checked`)].map(i=>i.value);
+    const q = db.ui.filters.q;
+    db.ui.filters = { q, areas:all("areas"), coverage:all("coverage"), period:f.period.value, min:f.min.value, max:f.max.value, availableOnly:f.availableOnly.checked, minRating:f.minRating.value, equipment:all("equipment"), utilities:all("utilities"), readiness:all("readiness") };
+    if(db.ui.history.length && db.ui.history[db.ui.history.length-1].name==="search") back(); else go("search", {}, {replace:true});
+  },
+  contact: f => {
+    const message = f.message.value.trim(), intendedUse = f.intendedUse.value.trim();
+    if(message.length < 15){ tmp = {errors:{message:t("errMsg")}, values:{message, intendedUse}}; render(); focusFirstError(); return; }
+    const l = listing(f.dataset.id);
+    db.requests.push({id:uid("q"), type:"enquiry", listingId:l.id, renterId:me().id, providerId:l.ownerId, message, intendedUse, date:"", time:"", status:"sent", reply:"", createdAt:new Date().toISOString()});
+    db.ui.reqTab = "all"; db.ui.history = []; go("requests", {}, {replace:true}); toast(t("enquirySent"));
+  },
+  viewing: f => {
+    const date = f.date.value, time = f.time.value, message = f.message.value.trim(), E = {};
+    if(!date || date < addDays(1)) E.date = t("errDate"); if(!time) E.time = t("errRequired");
+    if(Object.keys(E).length){ tmp = {errors:E, values:{date, time, message}}; render(); focusFirstError(); return; }
+    const l = listing(f.dataset.id);
+    db.requests.push({id:uid("q"), type:"viewing", listingId:l.id, renterId:me().id, providerId:l.ownerId, message, intendedUse:"", date, time, status:"sent", reply:"", createdAt:new Date().toISOString()});
+    db.ui.reqTab = "all"; db.ui.history = []; go("requests", {}, {replace:true}); toast(t("viewingSent"));
+  },
+  edit: () => {
+    const d = db.ui.draft, E = {};
+    if(!d.title.trim()) E.title = t("errRequired");
+    if(!d.area) E.area = t("errRequired");
+    if(!d.address.trim()) E.address = t("errRequired");
+    if(!(Number(d.sizeSqm) > 0)) E.sizeSqm = t("errPositive");
+    if(!(Number(d.rent) > 0)) E.rent = t("errPositive");
+    if(!d.photos.length) E.photos = t("errPhoto");
+    if(!d.coverage.length) E.coverage = t("errRequired");
+    if(!d.ack) E.ack = t("errAck");
+    if(Object.keys(E).length){ tmp = {errors:E, values:{}}; render(); focusFirstError(); return; }
+    go("preview-draft");
+  },
+  review: f => {
+    const id = f.dataset.id, rating = Number(tmp.values.rating||0), text = (document.getElementById("rv-text").value||"").trim(), E = {};
+    if(!(rating >= 1)) E.rating = t("errRating");
+    if(text.length < 20) E.text = t("errReviewText");
+    if(Object.keys(E).length){ tmp.errors = E; tmp.values.text = text; render(); focusFirstError(); return; }
+    db.reviews = db.reviews || [];
+    const mine = db.reviews.find(x => x.listingId===id && x.renterId===me().id), now = new Date().toISOString();
+    if(mine){ mine.rating = rating; mine.text = text; mine.createdAt = now; mine.seed = false; }
+    else db.reviews.push({id:uid("rv"), listingId:id, renterId:me().id, rating, text, createdAt:now});
+    save(); toast(mine ? t("reviewUpdated") : t("reviewPosted")); back();
+  },
+  commission: f => {
+    const rate = f.rate.value.trim();
+    db.config.commission = { rate: rate==="" || isNaN(parseFloat(rate)) ? "" : String(Math.min(100, Math.max(0, parseFloat(rate)))), basis:f.basis.value, payer:f.payer.value, trigger:f.trigger.value };
+    save(); render(); toast(t("settingsSaved"));
+  },
+};
+function focusFirstError(){ const el = document.querySelector(".invalid .input, .invalid input, .form-err"); if(el){ el.scrollIntoView({block:"center"}); if(el.focus) el.focus({preventScroll:true}); } }
+
+function resizeImage(file){
+  return new Promise((res, rej) => {
+    const fr = new FileReader();
+    fr.onerror = rej;
+    fr.onload = () => { const img = new Image(); img.onerror = rej; img.onload = () => {
+      const max = 900, s = Math.min(1, max / Math.max(img.width, img.height));
+      const c = document.createElement("canvas"); c.width = Math.round(img.width*s); c.height = Math.round(img.height*s);
+      c.getContext("2d").drawImage(img, 0, 0, c.width, c.height); res(c.toDataURL("image/jpeg", 0.72)); }; img.src = fr.result; };
+    fr.readAsDataURL(file);
+  });
+}
+
+/* ================= events ================= */
+document.addEventListener("click", e => {
+  const el = e.target.closest("[data-act]"); if(!el) return;
+  const fn = A[el.dataset.act]; if(fn){ if(el.tagName==="A") e.preventDefault(); fn(el, e); }
+});
+document.addEventListener("keydown", e => {
+  if((e.key==="Enter" || e.key===" ") && e.target.matches && e.target.matches("g.pin")){ e.preventDefault(); A.mapPin(e.target); }
+  if(e.key==="Escape" && tmp.modal){ tmp.modal = ""; render(); }
+});
+document.addEventListener("submit", e => { e.preventDefault(); const f = e.target; const fn = FORMS[f.dataset.form]; if(fn) fn(f); });
+document.addEventListener("input", e => {
+  const el = e.target, d = db.ui.draft;
+  if(d && el.dataset.bind){ d[el.dataset.bind] = el.value; save(); }
+  if(el.dataset.tmp) tmp.values[el.dataset.tmp] = el.value;
+});
+document.addEventListener("change", e => {
+  const el = e.target, d = db.ui.draft;
+  if(d && el.dataset.bind){ d[el.dataset.bind] = el.value; save(); return; }
+  if(d && el.dataset.bindBool){ d[el.dataset.bindBool] = el.checked; save(); return; }
+  if(d && el.dataset.arr){ const a = d[el.dataset.arr]; const i = a.indexOf(el.value); if(el.checked && i<0) a.push(el.value); if(!el.checked && i>=0) a.splice(i,1); save(); return; }
+  if(el.dataset.verif){ const l = listing(el.dataset.id); if(l){ l.verification = l.verification || {}; l.verification[el.dataset.verif] = el.checked; save(); } return; }
+  const c = el.dataset.change;
+  if(c==="compare"){
+    const id = el.value, cmp = db.ui.compare;
+    if(el.checked){ if(cmp.length>=3){ el.checked = false; toast(t("compareMax")); return; } if(!cmp.includes(id)) cmp.push(id); }
+    else db.ui.compare = cmp.filter(x => x!==id);
+    save(); render();
+  } else if(c==="rating"){ tmp.values.rating = Number(el.value); const ta = document.getElementById("rv-text"); if(ta) tmp.values.text = ta.value; render(); const r = document.querySelector('input[data-change="rating"]:checked'); if(r) r.focus(); }
+  else if(c==="sort"){ db.ui.sort = el.value; save(); render(); }
+  else if(c==="avail"){ const l = listing(el.value); if(l){ l.availability = el.checked ? "available" : "unavailable"; if(el.checked) l.availableFrom = ""; save(); render(); toast(t("availUpdated")); } }
+  else if(c==="upload" && d){
+    const files = [...el.files].slice(0, 6);
+    Promise.all(files.map(resizeImage)).then(urls => {
+      const before = d.photos.length; d.photos.push(...urls);
+      if(!save()){ d.photos.length = before; save(); toast(t("storageFull")); }
+      render();
+    }).catch(()=>{});
+  }
+});
+
+/* ================= boot ================= */
+db = loadDb();
+if(!db){ db = null; db = seed(); save(); }
+render();
+</script>
